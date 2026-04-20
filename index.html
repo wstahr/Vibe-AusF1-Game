@@ -395,73 +395,58 @@ setTile(69, 63, T.FLAG); setTile(91, 63, T.FLAG);
 setTile(69, 77, T.FLAG); setTile(91, 77, T.FLAG);
 
 // --- FAN ZONE (west of paddock, grid J-K row 12) ---
-fillRect(56, 62, 66, 78, T.PATH);
+fillRect(56, 62, 70, 82, T.PATH);
 fillRect(58, 64, 60, 67, T.STAGE);  // Crown Main Stage area
-// Singapore Airlines + Salesforce stands in fan zone
-setTile(59, 65, T.STAND_SINGAPORE); setTile(60, 65, T.STAND_SINGAPORE);
-setTile(59, 64, T.STAND_SINGAPORE); setTile(60, 64, T.STAND_SINGAPORE);
-setTile(63, 65, T.STAND_SALESFORCE); setTile(64, 65, T.STAND_SALESFORCE);
-setTile(63, 64, T.STAND_SALESFORCE); setTile(64, 64, T.STAND_SALESFORCE);
-// LEGO + Lenovo + Monster + Mastercard
-setTile(59, 70, T.STAND_LEGO); setTile(60, 70, T.STAND_LEGO);
-setTile(59, 69, T.STAND_LEGO); setTile(60, 69, T.STAND_LEGO);
-setTile(63, 70, T.STAND_LENOVO); setTile(64, 70, T.STAND_LENOVO);
-setTile(63, 69, T.STAND_LENOVO); setTile(64, 69, T.STAND_LENOVO);
-setTile(59, 75, T.STAND_MONSTER); setTile(60, 75, T.STAND_MONSTER);
-setTile(59, 74, T.STAND_MONSTER); setTile(60, 74, T.STAND_MONSTER);
-setTile(63, 75, T.STAND_MASTERCARD); setTile(64, 75, T.STAND_MASTERCARD);
-setTile(63, 74, T.STAND_MASTERCARD); setTile(64, 74, T.STAND_MASTERCARD);
+
+// Fan Zone brand stands — 3×3 tiles each, spaced 4 tiles apart (3 stand + 1 gap)
+// Row 1: Singapore (col 57), Salesforce (col 62)
+fillRect(57, 63, 59, 65, T.STAND_SINGAPORE);
+fillRect(62, 63, 64, 65, T.STAND_SALESFORCE);
+// Row 2: LEGO (col 57), Lenovo (col 62)
+fillRect(57, 68, 59, 70, T.STAND_LEGO);
+fillRect(62, 68, 64, 70, T.STAND_LENOVO);
+// Row 3: Monster (col 57), Mastercard (col 62)
+fillRect(57, 73, 59, 75, T.STAND_MONSTER);
+fillRect(62, 73, 64, 75, T.STAND_MASTERCARD);
 
 // --- M-LANE PRECINCT (southwest, grid H-I row 12-14) ---
-// Between Fan Zone and Gate 2
-fillRect(40, 68, 54, 82, T.PATH);
-// M-Lane brand stands (Rolex, DHL, Pirelli, AWS, Aramco, Heineken)
-setTile(42, 70, T.STAND_ROLEX);    setTile(43, 70, T.STAND_ROLEX);
-setTile(42, 69, T.STAND_ROLEX);    setTile(43, 69, T.STAND_ROLEX);
-setTile(45, 70, T.STAND_DHL);      setTile(46, 70, T.STAND_DHL);
-setTile(45, 69, T.STAND_DHL);      setTile(46, 69, T.STAND_DHL);
-setTile(48, 70, T.STAND_PIRELLI);  setTile(49, 70, T.STAND_PIRELLI);
-setTile(48, 69, T.STAND_PIRELLI);  setTile(49, 69, T.STAND_PIRELLI);
-setTile(42, 74, T.STAND_AWS);      setTile(43, 74, T.STAND_AWS);
-setTile(42, 73, T.STAND_AWS);      setTile(43, 73, T.STAND_AWS);
-setTile(45, 74, T.STAND_ARAMCO);   setTile(46, 74, T.STAND_ARAMCO);
-setTile(45, 73, T.STAND_ARAMCO);   setTile(46, 73, T.STAND_ARAMCO);
-setTile(48, 74, T.STAND_HEINEKEN); setTile(49, 74, T.STAND_HEINEKEN);
-setTile(48, 73, T.STAND_HEINEKEN); setTile(49, 73, T.STAND_HEINEKEN);
+fillRect(38, 66, 56, 84, T.PATH);
+// M-Lane brand stands — 3×3, 4-tile pitch, two rows
+// Row 1: Rolex (col 39), DHL (col 44), Pirelli (col 49)
+fillRect(39, 67, 41, 69, T.STAND_ROLEX);
+fillRect(44, 67, 46, 69, T.STAND_DHL);
+fillRect(49, 67, 51, 69, T.STAND_PIRELLI);
+// Row 2: AWS (col 39), Aramco (col 44), Heineken (col 49)
+fillRect(39, 74, 41, 76, T.STAND_AWS);
+fillRect(44, 74, 46, 76, T.STAND_ARAMCO);
+fillRect(49, 74, 51, 76, T.STAND_HEINEKEN);
 // Brabham Suites (near M-Lane)
-fillRect(36, 76, 40, 80, T.BUILDING);
+fillRect(36, 78, 40, 82, T.BUILDING);
 
 // --- LEGENDS LANE (south of paddock, near Gate 1) ---
-fillRect(68, 100, 100, 108, T.PATH);
-// Tag Heuer, Shell, Moet, Visit Victoria brand stands
-setTile(70, 102, T.STAND_TAGHEUER); setTile(71, 102, T.STAND_TAGHEUER);
-setTile(70, 101, T.STAND_TAGHEUER); setTile(71, 101, T.STAND_TAGHEUER);
-setTile(74, 102, T.STAND_SHELL);    setTile(75, 102, T.STAND_SHELL);
-setTile(74, 101, T.STAND_SHELL);    setTile(75, 101, T.STAND_SHELL);
-setTile(78, 102, T.STAND_MOET);     setTile(79, 102, T.STAND_MOET);
-setTile(78, 101, T.STAND_MOET);     setTile(79, 101, T.STAND_MOET);
-setTile(82, 102, T.STAND_VISITVIC); setTile(83, 102, T.STAND_VISITVIC);
-setTile(82, 101, T.STAND_VISITVIC); setTile(83, 101, T.STAND_VISITVIC);
-// Decorative/historic tents for Legends Lane (non-exhibitor)
-fillRect(87, 102, 88, 103, T.TENT_RED);
-fillRect(90, 102, 91, 103, T.TENT_YELLOW);
-fillRect(93, 102, 94, 103, T.TENT_BLUE);
+fillRect(66, 98, 102, 110, T.PATH);
+// 3×3 brand stands, 4-tile pitch: TagHeuer(70), Shell(75), Moet(80), VisitVic(85)
+fillRect(68, 99, 70, 101, T.STAND_TAGHEUER);
+fillRect(73, 99, 75, 101, T.STAND_SHELL);
+fillRect(78, 99, 80, 101, T.STAND_MOET);
+fillRect(83, 99, 85, 101, T.STAND_VISITVIC);
+// Decorative tents (non-brand)
+fillRect(88, 100, 90, 102, T.TENT_RED);
+fillRect(93, 100, 95, 102, T.TENT_YELLOW);
+fillRect(98, 100, 100, 102, T.TENT_BLUE);
 
 // --- INNOVATION HUB (southeast, grid R-U row 14-15) ---
-fillRect(102, 100, 130, 108, T.PATH);
-// Visit Saudi, NetApp, Crypto brand stands
-setTile(104, 102, T.STAND_VISITSAUDI); setTile(105, 102, T.STAND_VISITSAUDI);
-setTile(104, 101, T.STAND_VISITSAUDI); setTile(105, 101, T.STAND_VISITSAUDI);
-setTile(108, 102, T.STAND_NETAPP);     setTile(109, 102, T.STAND_NETAPP);
-setTile(108, 101, T.STAND_NETAPP);     setTile(109, 101, T.STAND_NETAPP);
-setTile(112, 102, T.STAND_CRYPTO);     setTile(113, 102, T.STAND_CRYPTO);
-setTile(112, 101, T.STAND_CRYPTO);     setTile(113, 101, T.STAND_CRYPTO);
+fillRect(100, 98, 132, 110, T.PATH);
+// 3×3 brand stands: VisitSaudi(102), NetApp(107), Crypto(112)
+fillRect(101, 99, 103, 101, T.STAND_VISITSAUDI);
+fillRect(106, 99, 108, 101, T.STAND_NETAPP);
+fillRect(111, 99, 113, 101, T.STAND_CRYPTO);
 // Generic innovation tents
-fillRect(116, 102, 117, 103, T.TENT_ORANGE);
-fillRect(119, 102, 120, 103, T.TENT_PURPLE);
-fillRect(122, 102, 123, 103, T.TENT_BLUE);
+fillRect(116, 100, 118, 102, T.TENT_ORANGE);
+fillRect(121, 100, 123, 102, T.TENT_PURPLE);
+fillRect(126, 100, 128, 102, T.TENT_BLUE);
 // Innovation Hub main stage
-fillRect(125, 104, 128, 107, T.STAGE);
+fillRect(126, 104, 130, 108, T.STAGE);
 
 // --- PIT STOP PARK (DC Super Heroes zone, north of lake, grid K-N row 7-9) ---
 fillRect(60, 38, 86, 52, T.PATH);
@@ -1221,6 +1206,751 @@ function drawTent(px, py, main, shadow) {
 }
 
 // ============================================================
+// --- BRAND STAND REGISTRY (for 48×48 overlay rendering) ---
+// ============================================================
+// Each entry: { type, tileX, tileY } — top-left corner of the 3×3 block
+const BRAND_STANDS = [
+  { type: T.STAND_ROLEX,      tileX: 39, tileY: 67 },
+  { type: T.STAND_DHL,        tileX: 44, tileY: 67 },
+  { type: T.STAND_PIRELLI,    tileX: 49, tileY: 67 },
+  { type: T.STAND_AWS,        tileX: 39, tileY: 74 },
+  { type: T.STAND_ARAMCO,     tileX: 44, tileY: 74 },
+  { type: T.STAND_HEINEKEN,   tileX: 49, tileY: 74 },
+  { type: T.STAND_SINGAPORE,  tileX: 57, tileY: 63 },
+  { type: T.STAND_SALESFORCE, tileX: 62, tileY: 63 },
+  { type: T.STAND_LEGO,       tileX: 57, tileY: 68 },
+  { type: T.STAND_LENOVO,     tileX: 62, tileY: 68 },
+  { type: T.STAND_MONSTER,    tileX: 57, tileY: 73 },
+  { type: T.STAND_MASTERCARD, tileX: 62, tileY: 73 },
+  { type: T.STAND_TAGHEUER,   tileX: 68, tileY: 99 },
+  { type: T.STAND_SHELL,      tileX: 73, tileY: 99 },
+  { type: T.STAND_MOET,       tileX: 78, tileY: 99 },
+  { type: T.STAND_VISITVIC,   tileX: 83, tileY: 99 },
+  { type: T.STAND_VISITSAUDI, tileX: 101, tileY: 99 },
+  { type: T.STAND_NETAPP,     tileX: 106, tileY: 99 },
+  { type: T.STAND_CRYPTO,     tileX: 111, tileY: 99 },
+];
+
+// Draw a single brand stand as a 48×48 pixel artwork (3×TILE)
+function drawBrandStand48(type, px, py) {
+  const S = 48; // stand pixel size
+
+  switch (type) {
+
+    case T.STAND_ROLEX: {
+      // Deep green stand, large gold watch face
+      ctx.fillStyle = '#0a2a0a'; ctx.fillRect(px, py, S, S);
+      // Counter base
+      ctx.fillStyle = '#1a3a1a'; ctx.fillRect(px+2, py+36, S-4, 10);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+2, py+36, S-4, 2);
+      // Watch outer case (gold bezel)
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+8, py+3, 32, 32);
+      // Rounded corners (dark cutouts)
+      ctx.fillStyle = '#0a2a0a';
+      ctx.fillRect(px+8, py+3, 3, 3); ctx.fillRect(px+37, py+3, 3, 3);
+      ctx.fillRect(px+8, py+32, 3, 3); ctx.fillRect(px+37, py+32, 3, 3);
+      // White dial
+      ctx.fillStyle = '#f8f8f8'; ctx.fillRect(px+11, py+6, 26, 26);
+      // Dial texture (subtle)
+      ctx.fillStyle = '#eeeeee';
+      ctx.fillRect(px+12, py+7, 2, 2); ctx.fillRect(px+34, py+7, 2, 2);
+      ctx.fillRect(px+12, py+29, 2, 2); ctx.fillRect(px+34, py+29, 2, 2);
+      // Hour markers
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(px+22, py+7, 4, 3);   // 12
+      ctx.fillRect(px+22, py+28, 4, 3);  // 6
+      ctx.fillRect(px+11, py+18, 3, 4);  // 9
+      ctx.fillRect(px+34, py+18, 3, 4);  // 3
+      ctx.fillRect(px+31, py+9, 2, 2);   // 2
+      ctx.fillRect(px+15, py+9, 2, 2);   // 10
+      ctx.fillRect(px+31, py+29, 2, 2);  // 4
+      ctx.fillRect(px+15, py+29, 2, 2);  // 8
+      // Hands (10:10 position)
+      ctx.fillStyle = '#c41f3e';
+      ctx.fillRect(px+24, py+10, 2, 9); // hour hand up-right
+      ctx.fillRect(px+24, py+10, 8, 2);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(px+23, py+11, 2, 10); // minute hand up-left
+      ctx.fillRect(px+16, py+11, 8, 2);
+      // Centre jewel
+      ctx.fillStyle = '#c41f3e'; ctx.fillRect(px+22, py+18, 4, 4);
+      ctx.fillStyle = '#ff6688'; ctx.fillRect(px+23, py+19, 2, 2);
+      // Crown (Rolex logo top)
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+20, py+2, 8, 2);
+      ctx.fillRect(px+19, py+1, 2, 2); ctx.fillRect(px+23, py+0, 2, 2); ctx.fillRect(px+27, py+1, 2, 2);
+      // Lugs (strap)
+      ctx.fillStyle = '#2d5a2d'; ctx.fillRect(px+18, py+34, 12, 4);
+      // Logo text band
+      ctx.fillStyle = '#0a2a0a'; ctx.fillRect(px+12, py+37, 24, 6);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+14, py+38, 2, 1); ctx.fillRect(px+18, py+38, 2, 1);
+      ctx.fillRect(px+22, py+38, 2, 1); ctx.fillRect(px+26, py+38, 2, 1); ctx.fillRect(px+30, py+38, 2, 1);
+      break;
+    }
+
+    case T.STAND_DHL: {
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px, py, S, S);
+      // Red lower section
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px, py+30, S, 18);
+      ctx.fillStyle = '#cc2200'; ctx.fillRect(px, py+44, S, 4);
+      // Black divider
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px, py+29, S, 2);
+      // Big parcel
+      ctx.fillStyle = '#c4842a'; ctx.fillRect(px+6, py+4, 36, 26);
+      ctx.fillStyle = '#8b5e1a'; ctx.fillRect(px+6, py+28, 36, 2);
+      ctx.fillStyle = '#a06818'; ctx.fillRect(px+6, py+4, 2, 26); // left shadow
+      // Yellow tape cross
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+22, py+4, 4, 26); // vertical tape
+      ctx.fillRect(px+6, py+14, 36, 4); // horizontal tape
+      // Tape join
+      ctx.fillStyle = '#e8c830'; ctx.fillRect(px+22, py+14, 4, 4);
+      // DHL arrow logo on box face
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+8, py+7, 12, 5);
+      ctx.fillStyle = '#f5d06e'; // arrow point
+      ctx.fillRect(px+20, py+7, 4, 2); ctx.fillRect(px+22, py+9, 2, 3);
+      // Bold yellow text band on red
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+4, py+32, S-8, 8);
+      ctx.fillStyle = '#ff3300';
+      // D shape
+      ctx.fillRect(px+6, py+33, 4, 6); ctx.fillRect(px+10, py+33, 3, 2); ctx.fillRect(px+10, py+37, 3, 2);
+      // H shape
+      ctx.fillRect(px+15, py+33, 3, 6); ctx.fillRect(px+21, py+33, 3, 6); ctx.fillRect(px+18, py+35, 3, 2);
+      // L shape
+      ctx.fillRect(px+26, py+33, 3, 6); ctx.fillRect(px+26, py+37, 6, 2);
+      break;
+    }
+
+    case T.STAND_PIRELLI: {
+      ctx.fillStyle = '#111'; ctx.fillRect(px, py, S, S);
+      // Yellow/red banner top
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px, py, S, 6);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px, py+6, S, 3);
+      // Counter
+      ctx.fillStyle = '#2a2a2a'; ctx.fillRect(px+2, py+38, S-4, 8);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+2, py+38, S-4, 2);
+      // Three tyre columns
+      // SOFT (red)
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+3, py+10, 13, 28);
+      ctx.fillStyle = '#cc2200'; ctx.fillRect(px+3, py+10, 2, 28);
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px+5, py+12, 9, 24); // tyre hole
+      ctx.fillStyle = '#333';    ctx.fillRect(px+7, py+14, 5, 20); // inner cavity
+      // MEDIUM (yellow)
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+18, py+10, 12, 28);
+      ctx.fillStyle = '#c4a830'; ctx.fillRect(px+18, py+10, 2, 28);
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px+20, py+12, 8, 24);
+      ctx.fillStyle = '#333';    ctx.fillRect(px+22, py+14, 4, 20);
+      // HARD (white)
+      ctx.fillStyle = '#dddddd'; ctx.fillRect(px+32, py+10, 13, 28);
+      ctx.fillStyle = '#aaa';    ctx.fillRect(px+32, py+10, 2, 28);
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px+34, py+12, 9, 24);
+      ctx.fillStyle = '#333';    ctx.fillRect(px+36, py+14, 5, 20);
+      // Compound labels
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+4, py+34, 11, 3);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+19, py+34, 10, 3);
+      ctx.fillStyle = '#dddddd'; ctx.fillRect(px+33, py+34, 11, 3);
+      break;
+    }
+
+    case T.STAND_AWS: {
+      ctx.fillStyle = '#131b23'; ctx.fillRect(px, py, S, S);
+      // Orange top stripe
+      ctx.fillStyle = '#ff9900'; ctx.fillRect(px, py, S, 4);
+      // Counter
+      ctx.fillStyle = '#1e2d3a'; ctx.fillRect(px+2, py+38, S-4, 8);
+      ctx.fillStyle = '#ff9900'; ctx.fillRect(px+2, py+38, S-4, 2);
+      // Large cloud shape
+      ctx.fillStyle = '#ff9900';
+      ctx.fillRect(px+8, py+8, 32, 20);
+      ctx.fillRect(px+6, py+12, 36, 12);
+      ctx.fillRect(px+14, py+5, 20, 10);
+      ctx.fillRect(px+10, py+6, 28, 8);
+      // Cloud highlight
+      ctx.fillStyle = '#ffbb44';
+      ctx.fillRect(px+16, py+7, 8, 4);
+      ctx.fillRect(px+10, py+10, 6, 4);
+      // Lightning bolt
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px+22, py+10, 6, 8);
+      ctx.fillRect(px+18, py+16, 10, 3);
+      ctx.fillRect(px+20, py+19, 6, 8);
+      ctx.fillStyle = '#ffe066'; ctx.fillRect(px+23, py+11, 4, 6);
+      ctx.fillRect(px+20, py+20, 4, 6);
+      // Screen on counter
+      ctx.fillStyle = '#ff9900'; ctx.fillRect(px+6, py+40, 36, 4);
+      ctx.fillStyle = '#131b23'; ctx.fillRect(px+8, py+41, 4, 2); ctx.fillRect(px+14, py+41, 4, 2);
+      ctx.fillRect(px+20, py+41, 4, 2); ctx.fillRect(px+26, py+41, 4, 2);
+      break;
+    }
+
+    case T.STAND_ARAMCO: {
+      ctx.fillStyle = '#002a10'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#00a651'; ctx.fillRect(px+2, py+24, S-4, 22);
+      ctx.fillStyle = '#008040'; ctx.fillRect(px+2, py+44, S-4, 2);
+      // White arch
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(px+2, py+24, S-4, 2);
+      ctx.fillRect(px+10, py+24, 28, 2);
+      // Arch opening (dark)
+      ctx.fillStyle = '#001a0a'; ctx.fillRect(px+14, py+26, 20, 18);
+      ctx.fillRect(px+12, py+26, 24, 16);
+      // Flame (large)
+      ctx.fillStyle = '#ff8800'; ctx.fillRect(px+20, py+4, 8, 18);
+      ctx.fillRect(px+16, py+8, 16, 14);
+      ctx.fillStyle = '#ffcc00'; ctx.fillRect(px+22, py+6, 4, 12);
+      ctx.fillRect(px+18, py+10, 12, 8);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(px+23, py+9, 2, 6);
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+18, py+20, 12, 3);
+      ctx.fillRect(px+16, py+22, 16, 2);
+      // Gold trim
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+4, py+27, 8, 2); ctx.fillRect(px+36, py+27, 8, 2);
+      ctx.fillRect(px+4, py+38, 40, 2);
+      break;
+    }
+
+    case T.STAND_HEINEKEN: {
+      ctx.fillStyle = '#1a3a08'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#2d6010'; ctx.fillRect(px+2, py+34, S-4, 12);
+      ctx.fillStyle = '#1a4008'; ctx.fillRect(px+2, py+44, S-4, 2);
+      // Bottle (large)
+      ctx.fillStyle = '#1e5a0e'; // dark green glass
+      ctx.fillRect(px+14, py+2, 20, 34);
+      ctx.fillRect(px+18, py+34, 12, 4); // bottle bottom
+      // Bottle highlights
+      ctx.fillStyle = '#2a8015'; ctx.fillRect(px+18, py+4, 4, 28);
+      // Red cap
+      ctx.fillStyle = '#dd2200'; ctx.fillRect(px+14, py+2, 20, 6);
+      ctx.fillStyle = '#ff4422'; ctx.fillRect(px+16, py+2, 4, 4);
+      // White foam
+      ctx.fillStyle = '#f0f0f0'; ctx.fillRect(px+14, py+2, 20, 2);
+      // Green label
+      ctx.fillStyle = '#f5f0e0'; ctx.fillRect(px+15, py+16, 18, 14);
+      ctx.fillStyle = '#cc2200'; // red star
+      ctx.fillRect(px+22, py+19, 4, 2);
+      ctx.fillRect(px+20, py+21, 8, 2);
+      ctx.fillRect(px+22, py+23, 4, 2);
+      ctx.fillRect(px+21, py+20, 2, 6); ctx.fillRect(px+25, py+20, 2, 6);
+      // Heineken text line
+      ctx.fillStyle = '#006400'; ctx.fillRect(px+16, py+26, 16, 2);
+      // Counter stars
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+5, py+37, 4, 4); ctx.fillRect(px+39, py+37, 4, 4);
+      break;
+    }
+
+    case T.STAND_SINGAPORE: {
+      ctx.fillStyle = '#0a2a5a'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#1a5aaa'; ctx.fillRect(px+2, py+28, S-4, 18);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+2, py+28, S-4, 2);
+      // Plane (top-down, large)
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px+22, py+4, 4, 22);   // fuselage
+      ctx.fillRect(px+8, py+14, 32, 5);   // main wings
+      ctx.fillRect(px+19, py+24, 10, 2);  // tailplane
+      ctx.fillRect(px+17, py+25, 14, 2);  // horizontal stab
+      // Engine pods
+      ctx.fillStyle = '#cccccc';
+      ctx.fillRect(px+10, py+16, 6, 3); ctx.fillRect(px+32, py+16, 6, 3);
+      // Wing shading
+      ctx.fillStyle = '#dddddd';
+      ctx.fillRect(px+9, py+15, 3, 3); ctx.fillRect(px+36, py+15, 3, 3);
+      // Batik border detail
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+4, py+30, 40, 2);
+      ctx.fillStyle = '#cc8800';
+      ctx.fillRect(px+6, py+32, 3, 3); ctx.fillRect(px+12, py+32, 3, 3);
+      ctx.fillRect(px+18, py+32, 3, 3); ctx.fillRect(px+24, py+32, 3, 3);
+      ctx.fillRect(px+30, py+32, 3, 3); ctx.fillRect(px+36, py+32, 3, 3);
+      // Logo band
+      ctx.fillStyle = '#003399'; ctx.fillRect(px+6, py+38, 36, 6);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+8, py+40, 6, 2); ctx.fillRect(px+16, py+40, 6, 2);
+      ctx.fillRect(px+26, py+40, 6, 2); ctx.fillRect(px+34, py+40, 6, 2);
+      break;
+    }
+
+    case T.STAND_SALESFORCE: {
+      ctx.fillStyle = '#011c44'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#0090d9'; ctx.fillRect(px, py, S, 4);
+      ctx.fillStyle = '#00a1e0'; ctx.fillRect(px+2, py+34, S-4, 12);
+      ctx.fillStyle = '#0080b0'; ctx.fillRect(px+2, py+44, S-4, 2);
+      // Giant cloud
+      ctx.fillStyle = '#00a1e0';
+      ctx.fillRect(px+6, py+14, 36, 18);
+      ctx.fillRect(px+4, py+18, 40, 10);
+      ctx.fillRect(px+14, py+8, 20, 12);
+      ctx.fillRect(px+10, py+10, 28, 10);
+      ctx.fillRect(px+28, py+12, 14, 8);
+      // Cloud highlights
+      ctx.fillStyle = '#44ccff';
+      ctx.fillRect(px+16, py+10, 8, 4);
+      ctx.fillRect(px+8, py+16, 6, 4);
+      ctx.fillRect(px+32, py+14, 6, 4);
+      // Screen
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(px+8, py+36, 32, 8);
+      ctx.fillStyle = '#00a1e0'; ctx.fillRect(px+10, py+37, 8, 2); ctx.fillRect(px+20, py+37, 6, 2);
+      ctx.fillRect(px+10, py+40, 12, 2); ctx.fillRect(px+24, py+40, 8, 2);
+      break;
+    }
+
+    case T.STAND_LEGO: {
+      // Bright yellow background
+      ctx.fillStyle = '#ffdd00'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#cc9900'; ctx.fillRect(px, py+40, S, 8);
+      // BIG red 2x4 LEGO brick (main display piece)
+      ctx.fillStyle = '#dd1100'; ctx.fillRect(px+4, py+22, 40, 18);
+      ctx.fillStyle = '#aa0800'; ctx.fillRect(px+4, py+38, 40, 2); // shadow bottom
+      ctx.fillStyle = '#ff3322'; ctx.fillRect(px+4, py+22, 40, 2); // highlight top
+      ctx.fillStyle = '#bb0e00'; ctx.fillRect(px+4, py+22, 2, 18); // shadow left
+      // 4 studs on top of red brick
+      for (let i = 0; i < 4; i++) {
+        const sx2 = px + 7 + i * 9;
+        ctx.fillStyle = '#ee2200'; ctx.fillRect(sx2, py+14, 8, 10);
+        ctx.fillStyle = '#ff5533'; ctx.fillRect(sx2+1, py+15, 6, 4);
+        ctx.fillStyle = '#cc1100'; ctx.fillRect(sx2, py+22, 8, 2);
+      }
+      // Small yellow 2x2 brick (upper left)
+      ctx.fillStyle = '#ffdd00'; ctx.fillRect(px+4, py+10, 16, 12);
+      ctx.fillStyle = '#cc9900'; ctx.fillRect(px+4, py+20, 16, 2);
+      ctx.fillStyle = '#ffe033'; ctx.fillRect(px+4, py+10, 16, 2);
+      // Yellow stud
+      ctx.fillStyle = '#ffee44'; ctx.fillRect(px+6, py+4, 6, 8);
+      ctx.fillStyle = '#ffff88'; ctx.fillRect(px+7, py+5, 4, 4);
+      // Blue 2x2 brick (upper right)
+      ctx.fillStyle = '#2266dd'; ctx.fillRect(px+28, py+8, 16, 14);
+      ctx.fillStyle = '#1144aa'; ctx.fillRect(px+28, py+20, 16, 2);
+      ctx.fillStyle = '#3388ff'; ctx.fillRect(px+28, py+8, 16, 2);
+      ctx.fillStyle = '#3377ee'; ctx.fillRect(px+30, py+2, 6, 8);
+      ctx.fillStyle = '#88aaff'; ctx.fillRect(px+31, py+3, 4, 4);
+      // LEGO logo band
+      ctx.fillStyle = '#dd1100'; ctx.fillRect(px+4, py+42, S-8, 4);
+      ctx.fillStyle = '#ffdd00';
+      ctx.fillRect(px+7, py+43, 2, 2); ctx.fillRect(px+11, py+43, 2, 2);
+      ctx.fillRect(px+15, py+43, 2, 2); ctx.fillRect(px+19, py+43, 2, 2);
+      ctx.fillRect(px+23, py+43, 2, 2); ctx.fillRect(px+27, py+43, 2, 2);
+      break;
+    }
+
+    case T.STAND_LENOVO: {
+      ctx.fillStyle = '#111'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#cc1122'; ctx.fillRect(px, py, S, 4); // red stripe
+      ctx.fillStyle = '#222'; ctx.fillRect(px+2, py+36, S-4, 10);
+      // Open laptop
+      ctx.fillStyle = '#2a2a2a'; ctx.fillRect(px+4, py+8, 40, 26); // screen lid
+      ctx.fillStyle = '#111';    ctx.fillRect(px+6, py+10, 36, 22); // screen bezel
+      // Vivid screen display
+      ctx.fillStyle = '#001880'; ctx.fillRect(px+6, py+10, 36, 22);
+      ctx.fillStyle = '#0033cc'; ctx.fillRect(px+8, py+12, 32, 18);
+      // Screen content (F1 data display)
+      ctx.fillStyle = '#00aaff'; ctx.fillRect(px+10, py+14, 14, 4);
+      ctx.fillStyle = '#ff6600'; ctx.fillRect(px+26, py+14, 10, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px+10, py+20, 6, 2); ctx.fillRect(px+18, py+20, 4, 2);
+      ctx.fillRect(px+24, py+20, 6, 2); ctx.fillRect(px+32, py+20, 4, 2);
+      ctx.fillRect(px+10, py+24, 10, 2); ctx.fillRect(px+22, py+24, 8, 2);
+      // Lenovo red dot logo
+      ctx.fillStyle = '#cc1122'; ctx.fillRect(px+22, py+24, 4, 4);
+      ctx.fillStyle = '#ff3344'; ctx.fillRect(px+23, py+25, 2, 2);
+      // Keyboard base
+      ctx.fillStyle = '#333'; ctx.fillRect(px+4, py+34, 40, 6);
+      ctx.fillStyle = '#444';
+      for (let i = 0; i < 7; i++) ctx.fillRect(px+6+i*5, py+35, 4, 3);
+      break;
+    }
+
+    case T.STAND_MONSTER: {
+      ctx.fillStyle = '#080808'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#111'; ctx.fillRect(px+2, py+34, S-4, 12);
+      // Huge can
+      ctx.fillStyle = '#151515'; ctx.fillRect(px+12, py+2, 24, 32);
+      ctx.fillStyle = '#080808'; ctx.fillRect(px+12, py+2, 3, 32); // can shadow
+      ctx.fillStyle = '#222'; ctx.fillRect(px+32, py+4, 2, 26); // highlight
+      // Can top/bottom rims
+      ctx.fillStyle = '#888'; ctx.fillRect(px+12, py+2, 24, 2);
+      ctx.fillRect(px+12, py+32, 24, 2);
+      ctx.fillStyle = '#555'; ctx.fillRect(px+14, py+1, 20, 2);
+      // Monster M claw — neon green
+      ctx.fillStyle = '#39d353';
+      // Left claw stroke
+      ctx.fillRect(px+17, py+6, 4, 24);
+      // Right claw stroke
+      ctx.fillRect(px+27, py+6, 4, 24);
+      // Middle V notch
+      ctx.fillRect(px+21, py+14, 6, 4);
+      // Base bar
+      ctx.fillRect(px+17, py+26, 14, 3);
+      // Inner claw detail (darker green)
+      ctx.fillStyle = '#1a8a2a';
+      ctx.fillRect(px+18, py+7, 2, 22);
+      ctx.fillRect(px+28, py+7, 2, 22);
+      ctx.fillRect(px+22, py+15, 4, 2);
+      // Glow on floor
+      ctx.fillStyle = '#0a3a0e'; ctx.fillRect(px+2, py+34, S-4, 2);
+      ctx.fillStyle = '#1a5a1e'; ctx.fillRect(px+4, py+36, S-8, 4);
+      ctx.fillStyle = '#39d353'; ctx.fillRect(px+10, py+38, S-20, 2);
+      // White energy text
+      ctx.fillStyle = '#cccccc'; ctx.fillRect(px+14, py+34, 20, 2);
+      break;
+    }
+
+    case T.STAND_MASTERCARD: {
+      ctx.fillStyle = '#f5f0e8'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#e8e4dc'; ctx.fillRect(px+2, py+36, S-4, 10);
+      ctx.fillStyle = '#ccc'; ctx.fillRect(px+2, py+44, S-4, 2);
+      // Left red circle (large)
+      ctx.fillStyle = '#eb001b';
+      ctx.fillRect(px+4, py+6, 24, 28);
+      ctx.fillRect(px+2, py+10, 28, 20);
+      ctx.fillRect(px+6, py+4, 20, 32);
+      ctx.fillRect(px+4, py+6, 4, 4); // round corners by removing
+      ctx.fillStyle = '#f5f0e8'; // corner cutouts
+      ctx.fillRect(px+4, py+6, 2, 2); ctx.fillRect(px+26, py+6, 2, 2);
+      ctx.fillRect(px+2, py+10, 2, 2); ctx.fillRect(px+28, py+10, 2, 2);
+      ctx.fillRect(px+4, py+32, 2, 2); ctx.fillRect(px+26, py+32, 2, 2);
+      ctx.fillRect(px+2, py+28, 2, 2); ctx.fillRect(px+28, py+28, 2, 2);
+      // Right yellow/orange circle
+      ctx.fillStyle = '#f79e1b';
+      ctx.fillRect(px+20, py+6, 24, 28);
+      ctx.fillRect(px+18, py+10, 28, 20);
+      ctx.fillRect(px+22, py+4, 20, 32);
+      ctx.fillStyle = '#f5f0e8'; // corner cutouts
+      ctx.fillRect(px+20, py+6, 2, 2); ctx.fillRect(px+42, py+6, 2, 2);
+      ctx.fillRect(px+18, py+10, 2, 2); ctx.fillRect(px+44, py+10, 2, 2);
+      ctx.fillRect(px+20, py+32, 2, 2); ctx.fillRect(px+42, py+32, 2, 2);
+      ctx.fillRect(px+18, py+28, 2, 2); ctx.fillRect(px+44, py+28, 2, 2);
+      // Overlap blend zone (orange)
+      ctx.fillStyle = '#ff5f00';
+      ctx.fillRect(px+20, py+10, 8, 20);
+      ctx.fillRect(px+22, py+8, 4, 24);
+      // Counter stripes
+      ctx.fillStyle = '#eb001b'; ctx.fillRect(px+2, py+38, 22, 4);
+      ctx.fillStyle = '#f79e1b'; ctx.fillRect(px+24, py+38, 22, 4);
+      ctx.fillStyle = '#ff5f00'; ctx.fillRect(px+22, py+38, 4, 4);
+      break;
+    }
+
+    case T.STAND_TAGHEUER: {
+      // GIANT WATCH — the whole stand IS a watch face
+      ctx.fillStyle = '#0a0a0a'; ctx.fillRect(px, py, S, S);
+      // Outer bezel (red)
+      ctx.fillStyle = '#c41f3e'; ctx.fillRect(px+2, py+2, S-4, S-4);
+      // Corner bevels
+      ctx.fillStyle = '#8b1528';
+      ctx.fillRect(px+2, py+2, 4, 4); ctx.fillRect(px+42, py+2, 4, 4);
+      ctx.fillRect(px+2, py+42, 4, 4); ctx.fillRect(px+42, py+42, 4, 4);
+      // Gold inner ring
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+5, py+5, S-10, S-10);
+      // Silver/light ring
+      ctx.fillStyle = '#e8e0c8'; ctx.fillRect(px+7, py+7, S-14, S-14);
+      // White dial
+      ctx.fillStyle = '#f8f8f6'; ctx.fillRect(px+9, py+9, S-18, S-18);
+      // Dial texture
+      ctx.fillStyle = '#f0f0ee';
+      for (let i = 0; i < 4; i++) {
+        ctx.fillRect(px+10+i*8, py+10, 3, 2);
+      }
+      // Hour indices (12 positions)
+      ctx.fillStyle = '#1a1a1a';
+      // 12, 3, 6, 9 (thick)
+      ctx.fillRect(px+21, py+10, 6, 4); // 12
+      ctx.fillRect(px+34, py+21, 4, 6); // 3
+      ctx.fillRect(px+21, py+34, 6, 4); // 6
+      ctx.fillRect(px+10, py+21, 4, 6); // 9
+      // Other hours (thin)
+      ctx.fillRect(px+30, py+11, 3, 3); // 2
+      ctx.fillRect(px+35, py+30, 3, 3); // 5
+      ctx.fillRect(px+27, py+35, 3, 3); // 7
+      ctx.fillRect(px+15, py+11, 3, 3); // 10
+      ctx.fillRect(px+11, py+15, 3, 3); // 8
+      ctx.fillRect(px+34, py+15, 3, 3); // 4
+      // Minute ring
+      ctx.fillStyle = '#aaaaaa';
+      for (let i = 0; i < 60; i++) {
+        const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+        const r = 16;
+        const mx2 = Math.round(px + 24 + Math.cos(a) * r);
+        const my2 = Math.round(py + 24 + Math.sin(a) * r);
+        if (i % 5 !== 0) ctx.fillRect(mx2, my2, 1, 1);
+      }
+      // Hour hand (pointing ~10)
+      ctx.fillStyle = '#c41f3e';
+      ctx.fillRect(px+18, py+14, 4, 12); ctx.fillRect(px+14, py+14, 6, 4);
+      // Minute hand (pointing ~2)
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(px+23, py+13, 3, 12); ctx.fillRect(px+24, py+22, 8, 3);
+      // Seconds hand (thin red)
+      ctx.fillStyle = '#ff0000'; ctx.fillRect(px+23, py+12, 2, 14);
+      // Centre cap
+      ctx.fillStyle = '#c41f3e'; ctx.fillRect(px+21, py+21, 6, 6);
+      ctx.fillStyle = '#ff4466'; ctx.fillRect(px+22, py+22, 4, 4);
+      // Logo zone (TAG Heuer text area)
+      ctx.fillStyle = '#c41f3e'; ctx.fillRect(px+14, py+27, 20, 5);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(px+15, py+28, 2, 2); ctx.fillRect(px+18, py+28, 3, 2);
+      ctx.fillRect(px+22, py+28, 3, 2); ctx.fillRect(px+26, py+28, 2, 2); ctx.fillRect(px+29, py+28, 2, 2);
+      // Lug straps at bottom
+      ctx.fillStyle = '#888'; ctx.fillRect(px+18, py+39, 12, 6);
+      ctx.fillStyle = '#555'; ctx.fillRect(px+19, py+40, 10, 1);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+18, py+38, 12, 2);
+      break;
+    }
+
+    case T.STAND_SHELL: {
+      ctx.fillStyle = '#ffcc00'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#ed1c24'; ctx.fillRect(px, py+28, S, 20);
+      ctx.fillStyle = '#c41010'; ctx.fillRect(px, py+44, S, 4);
+      ctx.fillStyle = '#c49800'; ctx.fillRect(px, py+27, S, 2);
+      // Shell scallop (large, iconic)
+      ctx.fillStyle = '#ed1c24'; // red background circle
+      ctx.fillRect(px+6, py+4, 36, 24);
+      ctx.fillRect(px+4, py+8, 40, 16);
+      ctx.fillRect(px+8, py+2, 32, 28);
+      ctx.fillStyle = '#ffcc00'; // yellow shell rays
+      // Centre ray
+      ctx.fillRect(px+22, py+4, 4, 20);
+      // Left/right rays
+      ctx.fillRect(px+16, py+6, 4, 16); ctx.fillRect(px+28, py+6, 4, 16);
+      ctx.fillRect(px+10, py+10, 4, 12); ctx.fillRect(px+34, py+10, 4, 12);
+      ctx.fillRect(px+6, py+14, 4, 8); ctx.fillRect(px+38, py+14, 4, 8);
+      // Shell base
+      ctx.fillRect(px+12, py+22, 24, 4);
+      // Scallop cutout (red returns)
+      ctx.fillStyle = '#ed1c24';
+      ctx.fillRect(px+20, py+8, 4, 14); // centre cutout
+      ctx.fillRect(px+14, py+10, 2, 10); ctx.fillRect(px+32, py+10, 2, 10);
+      // V-Power white text band
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(px+4, py+30, S-8, 8);
+      ctx.fillStyle = '#ed1c24';
+      // V shape
+      ctx.fillRect(px+6, py+31, 3, 5); ctx.fillRect(px+12, py+31, 3, 5);
+      ctx.fillRect(px+8, py+35, 5, 2);
+      // -Power text
+      ctx.fillRect(px+16, py+33, 2, 3); // hyphen
+      ctx.fillRect(px+20, py+31, 4, 5); // P
+      ctx.fillRect(px+20, py+31, 4, 2); ctx.fillRect(px+24, py+31, 2, 3);
+      break;
+    }
+
+    case T.STAND_MOET: {
+      ctx.fillStyle = '#0e0e0a'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#1a1a12'; ctx.fillRect(px+2, py+36, S-4, 10);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+2, py+36, S-4, 2);
+      // Left bottle (dark green glass, large)
+      ctx.fillStyle = '#0e2a08'; ctx.fillRect(px+5, py+4, 14, 32);
+      ctx.fillStyle = '#1a4a10'; ctx.fillRect(px+7, py+6, 4, 26); // highlight
+      ctx.fillStyle = '#061a04'; ctx.fillRect(px+5, py+4, 2, 32); // shadow
+      // Left bottle neck
+      ctx.fillStyle = '#0e2a08'; ctx.fillRect(px+8, py+2, 8, 4);
+      // Left foil
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+7, py+1, 8, 4);
+      ctx.fillStyle = '#c4a830'; ctx.fillRect(px+7, py+4, 8, 1);
+      ctx.fillStyle = '#ffd700'; ctx.fillRect(px+8, py+2, 3, 2);
+      // Left label
+      ctx.fillStyle = '#f5f0d0'; ctx.fillRect(px+5, py+16, 14, 12);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+5, py+16, 14, 2);
+      ctx.fillStyle = '#c4a830'; ctx.fillRect(px+5, py+26, 14, 2);
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px+7, py+19, 10, 2); // text
+      ctx.fillRect(px+7, py+22, 6, 2);
+      // Right bottle (bigger — magnum)
+      ctx.fillStyle = '#0e2a08'; ctx.fillRect(px+27, py+2, 16, 34);
+      ctx.fillStyle = '#1a4a10'; ctx.fillRect(px+30, py+4, 4, 28);
+      ctx.fillStyle = '#061a04'; ctx.fillRect(px+27, py+2, 2, 34);
+      ctx.fillStyle = '#0e2a08'; ctx.fillRect(px+30, py+0, 10, 4); // neck
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+29, py+0, 10, 4); // foil
+      ctx.fillStyle = '#ffd700'; ctx.fillRect(px+30, py+0, 4, 2);
+      ctx.fillStyle = '#f5f0d0'; ctx.fillRect(px+27, py+14, 16, 14);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+27, py+14, 16, 2);
+      ctx.fillStyle = '#c4a830'; ctx.fillRect(px+27, py+26, 16, 2);
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px+29, py+17, 12, 2);
+      ctx.fillRect(px+29, py+20, 8, 2); ctx.fillRect(px+29, py+23, 10, 2);
+      // Animated bubbles
+      const b = Math.floor(gameTime / 300) % 4;
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+22, py+8+b, 2, 2);
+      ctx.fillRect(px+24, py+15+b, 2, 2);
+      ctx.fillRect(px+45, py+10+b, 2, 2);
+      ctx.fillRect(px+3, py+12+b, 2, 2);
+      break;
+    }
+
+    case T.STAND_VISITVIC: {
+      ctx.fillStyle = '#2d5016'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#4a8020'; ctx.fillRect(px+2, py+30, S-4, 16);
+      ctx.fillStyle = '#2d5016'; ctx.fillRect(px+2, py+44, S-4, 2);
+      // Gum tree trunk (eucalyptus)
+      ctx.fillStyle = '#c8b090'; ctx.fillRect(px+21, py+14, 6, 18);
+      ctx.fillStyle = '#a89070'; ctx.fillRect(px+21, py+14, 2, 18);
+      ctx.fillStyle = '#b89878'; ctx.fillRect(px+24, py+16, 2, 14);
+      // Bark texture
+      ctx.fillStyle = '#e0c8a0'; ctx.fillRect(px+22, py+18, 4, 2); ctx.fillRect(px+22, py+24, 4, 2);
+      // Foliage (big blue-green eucalyptus cloud)
+      ctx.fillStyle = '#3a6a5a'; ctx.fillRect(px+8, py+2, 32, 14);
+      ctx.fillRect(px+4, py+6, 40, 10);
+      ctx.fillRect(px+10, py+0, 28, 8);
+      // Foliage highlights
+      ctx.fillStyle = '#5a9a7a';
+      ctx.fillRect(px+14, py+2, 8, 6);
+      ctx.fillRect(px+28, py+4, 6, 6);
+      ctx.fillRect(px+8, py+8, 6, 4);
+      ctx.fillRect(px+36, py+7, 6, 4);
+      // Wattle flowers (bright yellow/pink)
+      ctx.fillStyle = '#ffdd00';
+      ctx.fillRect(px+10, py+6, 4, 4); ctx.fillRect(px+34, py+4, 4, 4);
+      ctx.fillStyle = '#ffaacc';
+      ctx.fillRect(px+20, py+3, 3, 3); ctx.fillRect(px+28, py+8, 3, 3);
+      // State map outline (gold/yellow)
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+6, py+32, 36, 10);
+      ctx.fillStyle = '#2d5016'; // rough VIC shape cutouts
+      ctx.fillRect(px+6, py+32, 4, 4);
+      ctx.fillRect(px+38, py+32, 4, 4);
+      ctx.fillRect(px+8, py+40, 30, 2);
+      // Southern Cross dots
+      ctx.fillStyle = '#003388';
+      ctx.fillRect(px+10, py+34, 2, 2); ctx.fillRect(px+16, py+33, 2, 2);
+      ctx.fillRect(px+22, py+35, 2, 2); ctx.fillRect(px+28, py+34, 2, 2);
+      ctx.fillRect(px+14, py+37, 2, 2);
+      break;
+    }
+
+    case T.STAND_VISITSAUDI: {
+      ctx.fillStyle = '#c4842a'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#e8a84c'; ctx.fillRect(px+2, py+2, S-4, S-4);
+      ctx.fillStyle = '#8b5e1a'; ctx.fillRect(px+2, py+42, S-4, 4);
+      // Saudi green pavilion arch
+      ctx.fillStyle = '#006c35'; ctx.fillRect(px+4, py+22, S-8, 20);
+      ctx.fillStyle = '#004a22'; ctx.fillRect(px+4, py+40, S-8, 2);
+      // Arch opening
+      ctx.fillStyle = '#0a3a18'; ctx.fillRect(px+12, py+24, 24, 16);
+      ctx.fillRect(px+10, py+24, 28, 14);
+      // Arch top detail
+      ctx.fillStyle = '#00a651'; ctx.fillRect(px+4, py+22, S-8, 3);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+4, py+22, S-8, 1);
+      // Palm tree
+      ctx.fillStyle = '#8b5e1a'; ctx.fillRect(px+21, py+6, 6, 18);
+      ctx.fillStyle = '#6b4410'; ctx.fillRect(px+21, py+6, 2, 18);
+      // Palm fronds (big)
+      ctx.fillStyle = '#1a8a20';
+      ctx.fillRect(px+8, py+4, 14, 4);   // left frond
+      ctx.fillRect(px+26, py+4, 14, 4);  // right frond
+      ctx.fillRect(px+14, py+2, 10, 6);  // centre top
+      ctx.fillRect(px+4, py+8, 10, 3);   // far left
+      ctx.fillRect(px+34, py+8, 10, 3);  // far right
+      // Frond highlights
+      ctx.fillStyle = '#2aaa30';
+      ctx.fillRect(px+10, py+4, 4, 2); ctx.fillRect(px+28, py+4, 4, 2);
+      ctx.fillRect(px+16, py+3, 4, 2);
+      // Date clusters (orange)
+      ctx.fillStyle = '#ff8800';
+      ctx.fillRect(px+19, py+10, 4, 3); ctx.fillRect(px+25, py+10, 4, 3);
+      // Saudi flag green stripe at top
+      ctx.fillStyle = '#006c35'; ctx.fillRect(px, py, S, 3);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px, py+2, S, 1);
+      // Gold stars on pavilion
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+6, py+27, 3, 3); ctx.fillRect(px+39, py+27, 3, 3);
+      ctx.fillRect(px+6, py+34, 3, 3); ctx.fillRect(px+39, py+34, 3, 3);
+      break;
+    }
+
+    case T.STAND_NETAPP: {
+      ctx.fillStyle = '#0a0a1a'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#0067c5'; ctx.fillRect(px, py, S, 4); // blue top
+      ctx.fillStyle = '#111122'; ctx.fillRect(px+2, py+36, S-4, 10);
+      ctx.fillStyle = '#0067c5'; ctx.fillRect(px+2, py+36, S-4, 2);
+      // Rack enclosure
+      ctx.fillStyle = '#1a1a2a'; ctx.fillRect(px+4, py+6, S-8, 28);
+      ctx.fillStyle = '#0a0a15'; ctx.fillRect(px+4, py+6, 3, 28); // edge shadow
+      // 5 server units
+      for (let u = 0; u < 5; u++) {
+        const uy = py + 8 + u * 5;
+        ctx.fillStyle = u % 2 === 0 ? '#1e2040' : '#161828';
+        ctx.fillRect(px+7, uy, S-14, 4);
+        // Drive slots
+        ctx.fillStyle = '#0d0d1e';
+        for (let d = 0; d < 5; d++) ctx.fillRect(px+9+d*5, uy+1, 4, 2);
+        // Status LED
+        ctx.fillStyle = u < 4 ? '#00cc44' : '#ff4400';
+        ctx.fillRect(px+S-12, uy+1, 2, 2);
+        // Activity LED
+        const ledOn = Math.floor(gameTime / (150 + u * 80)) % 2 === 0;
+        ctx.fillStyle = ledOn ? '#0088ff' : '#003366';
+        ctx.fillRect(px+S-9, uy+1, 2, 2);
+      }
+      // Animated data bar
+      const dw = 4 + Math.floor(gameTime / 100) % 20;
+      ctx.fillStyle = '#0067c5'; ctx.fillRect(px+7, py+33, dw, 2);
+      ctx.fillStyle = '#00aaff'; ctx.fillRect(px+7, py+33, Math.floor(dw/2), 1);
+      // Port panel (bottom of rack)
+      ctx.fillStyle = '#2a2a3a'; ctx.fillRect(px+7, py+33, S-14, 2);
+      // NetApp logo band on counter
+      ctx.fillStyle = '#0067c5'; ctx.fillRect(px+4, py+38, S-8, 6);
+      ctx.fillStyle = '#fff'; ctx.fillRect(px+6, py+40, 4, 2); ctx.fillRect(px+12, py+40, 6, 2);
+      ctx.fillRect(px+20, py+40, 4, 2); ctx.fillRect(px+26, py+40, 4, 2);
+      break;
+    }
+
+    case T.STAND_CRYPTO: {
+      ctx.fillStyle = '#060610'; ctx.fillRect(px, py, S, S);
+      ctx.fillStyle = '#0e0e20'; ctx.fillRect(px+2, py+34, S-4, 12);
+      // Large spinning coin
+      const cs = Math.floor(gameTime / 200) % 4;
+      if (cs === 0 || cs === 2) {
+        // Full face
+        ctx.fillStyle = '#d4a017';
+        ctx.fillRect(px+8, py+4, 32, 30);
+        ctx.fillRect(px+6, py+8, 36, 22);
+        ctx.fillRect(px+10, py+2, 28, 34);
+        // Gold shimmer
+        ctx.fillStyle = '#f5d06e';
+        ctx.fillRect(px+10, py+6, 10, 4);
+        ctx.fillRect(px+28, py+8, 6, 4);
+        ctx.fillStyle = '#aa8010';
+        ctx.fillRect(px+8, py+4, 2, 30); // depth shadow
+        // Crypto.com C symbol
+        ctx.fillStyle = '#060610';
+        ctx.fillRect(px+16, py+8, 16, 4);   // top of C
+        ctx.fillRect(px+12, py+12, 6, 14);  // left bar of C
+        ctx.fillRect(px+16, py+26, 16, 4);  // bottom of C
+        // Inner C highlight
+        ctx.fillStyle = '#d4a017';
+        ctx.fillRect(px+18, py+10, 10, 2);
+        ctx.fillRect(px+14, py+14, 2, 10);
+        ctx.fillRect(px+18, py+28, 10, 2);
+      } else if (cs === 1) {
+        // Tilted (wider middle)
+        ctx.fillStyle = '#d4a017'; ctx.fillRect(px+12, py+4, 24, 30);
+        ctx.fillStyle = '#aa8010'; ctx.fillRect(px+12, py+4, 3, 30);
+        ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+14, py+6, 6, 4);
+      } else {
+        // Edge-on (thin)
+        ctx.fillStyle = '#d4a017'; ctx.fillRect(px+22, py+4, 4, 30);
+        ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+22, py+4, 2, 30);
+      }
+      // Glow halo
+      ctx.fillStyle = '#1a1408'; ctx.fillRect(px+4, py+34, S-8, 2);
+      ctx.fillStyle = '#6a5010'; ctx.fillRect(px+8, py+36, S-16, 2);
+      ctx.fillStyle = '#d4a017'; ctx.fillRect(px+14, py+38, 20, 2);
+      // Logo text
+      ctx.fillStyle = '#c49010'; ctx.fillRect(px+6, py+40, 36, 4);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+8, py+41, 3, 2); ctx.fillRect(px+13, py+41, 3, 2);
+      ctx.fillRect(px+18, py+41, 3, 2); ctx.fillRect(px+23, py+41, 3, 2);
+      ctx.fillRect(px+28, py+41, 3, 2); ctx.fillRect(px+33, py+41, 3, 2);
+      break;
+    }
+  }
+}
+
+// Draw all brand stands as 48×48 overlays on the tilemap
+function drawBrandStands() {
+  for (const stand of BRAND_STANDS) {
+    const px = Math.floor(stand.tileX * TILE - cam.x);
+    const py = Math.floor(stand.tileY * TILE - cam.y);
+    // Cull offscreen
+    if (px > VIEW_W + 48 || px < -48 || py > VIEW_H + 48 || py < -48) continue;
+    drawBrandStand48(stand.type, px, py);
+  }
+}
+
+// ============================================================
 // --- CHARACTER SPRITES (detailed 16x24 pixel art) ---
 // ============================================================
 // Characters are 16 wide, drawn over 24 vertical pixels, occupying 1 tile but visually taller.
@@ -1760,9 +2490,9 @@ const NPC_SPRITES = {
 // ============================================================
 const NPCS = [
   // === EXHIBITORS at various locations around the map ===
-  // M-LANE (southwest, near Gate 2)
+  // M-LANE: stands at rows 67-69 and 74-76. NPCs stand at row 70 and 77 (one below stand bottom)
   { name: "ROLEX REP", type: "exhibitor", sprite: "rolex",
-    tileX: 42, tileY: 72, wandering: false, lastLine: -1,
+    tileX: 40, tileY: 70, wandering: false, lastLine: -1,
     dialogues: [
       "Rolex has been F1's Official Timepiece since 2013. Precision is everything.",
       "Every split second counts. Our Oyster Perpetual survived Mount Everest.",
@@ -1773,7 +2503,7 @@ const NPCS = [
     ]
   },
   { name: "DHL AGENT", type: "exhibitor", sprite: "dhl",
-    tileX: 45, tileY: 72, wandering: false, lastLine: -1,
+    tileX: 45, tileY: 70, wandering: false, lastLine: -1,
     dialogues: [
       "DHL ships 1,400 tonnes of F1 gear to every race. Including kitchen sinks.",
       "Freight Melbourne to Shanghai in 4 days. Faster than Max on pole.",
@@ -1784,7 +2514,7 @@ const NPCS = [
     ]
   },
   { name: "PIRELLI CHIEF", type: "exhibitor", sprite: "pirelli",
-    tileX: 48, tileY: 72, wandering: false, lastLine: -1,
+    tileX: 50, tileY: 70, wandering: false, lastLine: -1,
     dialogues: [
       "Soft, medium, hard. White, yellow, red. Pirelli wins races.",
       "Each tyre is hand-checked. One bad compound ruins Saturday.",
@@ -1795,7 +2525,7 @@ const NPCS = [
     ]
   },
   { name: "AWS ENGINEER", type: "exhibitor", sprite: "aws",
-    tileX: 42, tileY: 76, wandering: false, lastLine: -1,
+    tileX: 40, tileY: 77, wandering: false, lastLine: -1,
     dialogues: [
       "F1 Insights Powered by AWS. Battle Forecast graphic? That's us.",
       "We crunch 1.1 million data points per second. Per CAR.",
@@ -1806,7 +2536,7 @@ const NPCS = [
     ]
   },
   { name: "ARAMCO HOST", type: "exhibitor", sprite: "aramco",
-    tileX: 45, tileY: 76, wandering: false, lastLine: -1,
+    tileX: 45, tileY: 77, wandering: false, lastLine: -1,
     dialogues: [
       "Aramco fuels innovation. Our blend powers Aston Martin.",
       "Sustainable fuels — 100 percent drop-in by 2026. Mark the date.",
@@ -1817,7 +2547,7 @@ const NPCS = [
     ]
   },
   { name: "HEINEKEN REP", type: "exhibitor", sprite: "heineken",
-    tileX: 48, tileY: 76, wandering: false, lastLine: -1,
+    tileX: 50, tileY: 77, wandering: false, lastLine: -1,
     dialogues: [
       "When You Drive, Never Drink. That's our message.",
       "Heineken 0.0 tastes real. Try one, drive home safe.",
@@ -1828,9 +2558,9 @@ const NPCS = [
     ]
   },
 
-  // FAN ZONE
+  // FAN ZONE: stands at rows 63-65 and 68-70 and 73-75. NPCs at row 66, 71, 76
   { name: "SIA STEWARD", type: "exhibitor", sprite: "singapore",
-    tileX: 59, tileY: 65, wandering: false, lastLine: -1,
+    tileX: 58, tileY: 66, wandering: false, lastLine: -1,
     dialogues: [
       "Singapore Airlines — flying F1 teams Asia-wide for a decade.",
       "Melbourne to Singapore in 7 hours. Kaya toast in business class.",
@@ -1841,7 +2571,7 @@ const NPCS = [
     ]
   },
   { name: "SALESFORCE PRO", type: "exhibitor", sprite: "salesforce",
-    tileX: 63, tileY: 65, wandering: false, lastLine: -1,
+    tileX: 63, tileY: 66, wandering: false, lastLine: -1,
     dialogues: [
       "Salesforce plus F1 equals fan data heaven. Personalised weekends.",
       "Agentforce — our new AI agent. Ask it about pit strategy.",
@@ -1852,7 +2582,7 @@ const NPCS = [
     ]
   },
   { name: "LEGO BUILDER", type: "exhibitor", sprite: "lego",
-    tileX: 59, tileY: 70, wandering: false, lastLine: -1,
+    tileX: 58, tileY: 71, wandering: false, lastLine: -1,
     dialogues: [
       "LEGO — F1's Official Building Blocks Partner. Real title.",
       "We built a full-size F1 car from 400,000 bricks. It DROVE.",
@@ -1863,7 +2593,7 @@ const NPCS = [
     ]
   },
   { name: "LENOVO TECH", type: "exhibitor", sprite: "lenovo",
-    tileX: 63, tileY: 70, wandering: false, lastLine: -1,
+    tileX: 63, tileY: 71, wandering: false, lastLine: -1,
     dialogues: [
       "Lenovo powers the F1 broadcast. Every replay. Our workstations.",
       "ThinkPads survive more G-force than your gran's dashboard.",
@@ -1874,7 +2604,7 @@ const NPCS = [
     ]
   },
   { name: "MONSTER GIRL", type: "exhibitor", sprite: "monster",
-    tileX: 59, tileY: 75, wandering: false, lastLine: -1,
+    tileX: 58, tileY: 76, wandering: false, lastLine: -1,
     dialogues: [
       "Monster Energy. The claw marks on every helmet. Ours.",
       "Sponsored Lewis for a decade. Now a whole grid of risers.",
@@ -1885,7 +2615,7 @@ const NPCS = [
     ]
   },
   { name: "MASTERCARD AGT", type: "exhibitor", sprite: "mastercard",
-    tileX: 63, tileY: 75, wandering: false, lastLine: -1,
+    tileX: 63, tileY: 76, wandering: false, lastLine: -1,
     dialogues: [
       "Tap to pay anywhere in the paddock. Priceless.",
       "Priceless Experiences auction — win a day with McLaren. Bid now.",
@@ -1896,9 +2626,9 @@ const NPCS = [
     ]
   },
 
-  // LEGENDS LANE
+  // LEGENDS LANE: stands at rows 99-101. NPCs stand at row 102
   { name: "TAG HEUER REP", type: "exhibitor", sprite: "tagheuer",
-    tileX: 70, tileY: 104, wandering: false, lastLine: -1,
+    tileX: 69, tileY: 102, wandering: false, lastLine: -1,
     dialogues: [
       "TAG Heuer — F1's official timekeeper 2025. Back after 20 years.",
       "Chronographs time laps to the 1/10,000 second. Precision overkill.",
@@ -1909,7 +2639,7 @@ const NPCS = [
     ]
   },
   { name: "SHELL ENGINEER", type: "exhibitor", sprite: "shell",
-    tileX: 76, tileY: 104, wandering: false, lastLine: -1,
+    tileX: 74, tileY: 102, wandering: false, lastLine: -1,
     dialogues: [
       "Shell V-Power fuels Ferrari. 75 years — longest in F1.",
       "Every drop of fuel analysed mid-race. Know the engine first.",
@@ -1920,7 +2650,7 @@ const NPCS = [
     ]
   },
   { name: "MOET SOMMELIER", type: "exhibitor", sprite: "moet",
-    tileX: 82, tileY: 104, wandering: false, lastLine: -1,
+    tileX: 79, tileY: 102, wandering: false, lastLine: -1,
     dialogues: [
       "Moet and Chandon. Since 1966, podium spray started here.",
       "Each magnum is 1.5 litres of celebration. One per podium finisher.",
@@ -1931,7 +2661,7 @@ const NPCS = [
     ]
   },
   { name: "VISIT VIC GUIDE", type: "exhibitor", sprite: "visitvic",
-    tileX: 88, tileY: 104, wandering: false, lastLine: -1,
+    tileX: 84, tileY: 102, wandering: false, lastLine: -1,
     dialogues: [
       "G'day! After the race? Great Ocean Road. Trust me.",
       "Mornington hot springs. Twelve Apostles. Phillip Island penguins.",
@@ -1942,9 +2672,9 @@ const NPCS = [
     ]
   },
 
-  // INNOVATION HUB (southeast)
+  // INNOVATION HUB: stands at rows 99-101. NPCs at row 102
   { name: "VISIT SAUDI", type: "exhibitor", sprite: "visitsaudi",
-    tileX: 104, tileY: 104, wandering: false, lastLine: -1,
+    tileX: 102, tileY: 102, wandering: false, lastLine: -1,
     dialogues: [
       "Visit Saudi — the Kingdom welcomes you. Jeddah Corniche is a MUST.",
       "NEOM. AlUla. The Red Sea. Saudi is the new travel frontier.",
@@ -1955,7 +2685,7 @@ const NPCS = [
     ]
   },
   { name: "NETAPP ENGINEER", type: "exhibitor", sprite: "netapp",
-    tileX: 110, tileY: 104, wandering: false, lastLine: -1,
+    tileX: 107, tileY: 102, wandering: false, lastLine: -1,
     dialogues: [
       "NetApp runs Aston Martin's data. Every telemetry byte on us.",
       "Intelligent data infrastructure. Your car runs on our brains.",
@@ -1966,7 +2696,7 @@ const NPCS = [
     ]
   },
   { name: "CRYPTO.COM REP", type: "exhibitor", sprite: "crypto",
-    tileX: 116, tileY: 104, wandering: false, lastLine: -1,
+    tileX: 112, tileY: 102, wandering: false, lastLine: -1,
     dialogues: [
       "Crypto.com — official F1 Global Partner. Fortune favours the brave.",
       "We sponsor Miami GP, Sprint series, and this booth.",
@@ -2443,84 +3173,74 @@ function updateDialogue() {
 function drawDialogue() {
   if (!dialogue.active) return;
 
-  // Box covers bottom 40% of screen — tall enough for readable text
-  const boxH = 58;
-  const boxX = 2;
-  const boxY = VIEW_H - boxH - 2;
-  const boxW = VIEW_W - 4;
+  // Render at 2× scale: logical box is 80×62, displayed as 160×124 px
+  // This makes font appear at genuine 12px rendered size — crystal clear
+  const LW = VIEW_W / 2;   // 80 logical px
+  const LH = 62;
+  const LX = 0;
+  const LY = VIEW_H / 2 - LH; // logical y=10, rendered y=20
 
-  // Solid black backing (no transparency issues)
+  ctx.save();
+  ctx.scale(2, 2);
+
+  // Solid black base
   ctx.fillStyle = '#000000';
-  ctx.fillRect(boxX, boxY, boxW, boxH);
+  ctx.fillRect(LX, LY, LW, LH);
 
-  // Bright outer border (green — clear 1px)
+  // Green outer border (1px logical = 2px on screen)
   ctx.fillStyle = '#6baf3c';
-  ctx.fillRect(boxX, boxY, boxW, 1);         // top
-  ctx.fillRect(boxX, boxY+boxH-1, boxW, 1);  // bottom
-  ctx.fillRect(boxX, boxY, 1, boxH);          // left
-  ctx.fillRect(boxX+boxW-1, boxY, 1, boxH);  // right
-
-  // Inner dark border inset
+  ctx.fillRect(LX,       LY,      LW, 1);   // top
+  ctx.fillRect(LX,       LY+LH-1, LW, 1);   // bottom
+  ctx.fillRect(LX,       LY,      1,  LH);   // left
+  ctx.fillRect(LX+LW-1,  LY,      1,  LH);   // right
+  // Dark inner border 2px inset
   ctx.fillStyle = '#2d5016';
-  ctx.fillRect(boxX+2, boxY+2, boxW-4, 1);
-  ctx.fillRect(boxX+2, boxY+boxH-3, boxW-4, 1);
+  ctx.fillRect(LX+2, LY+2,    LW-4, 1);
+  ctx.fillRect(LX+2, LY+LH-3, LW-4, 1);
+  ctx.fillRect(LX+2, LY+2,    1, LH-4);
+  ctx.fillRect(LX+LW-3, LY+2, 1, LH-4);
 
-  // ---- NAME PLATE (solid, high contrast) ----
+  // ---- NAME PLATE ----
   const name = dialogue.npc.name;
   const isceleb = dialogue.npc.type === 'celeb';
-  const nameBg  = isceleb ? '#7a3d00' : '#1a0000';
-  const nameBdr = isceleb ? '#f5d06e' : '#ff3300';
-  const nameFg  = isceleb ? '#ffee88' : '#ff8844';
+  ctx.font = '6px "Press Start 2P"';
+  const nw = Math.min(ctx.measureText(name).width + 8, LW - 4);
 
-  // Set font first to measure
-  ctx.font = 'bold 6px "Press Start 2P"';
-  const nameW = Math.min(ctx.measureText(name).width + 10, boxW - 6);
+  ctx.fillStyle = isceleb ? '#6a2d00' : '#1a0000';
+  ctx.fillRect(LX+3, LY-10, nw, 11);
 
-  // Plate background
-  ctx.fillStyle = nameBg;
-  ctx.fillRect(boxX + 4, boxY - 10, nameW, 12);
-  // Plate border (2px solid)
-  ctx.fillStyle = nameBdr;
-  ctx.fillRect(boxX + 4, boxY - 10, nameW, 1);        // top
-  ctx.fillRect(boxX + 4, boxY + 1, nameW, 1);          // bottom
-  ctx.fillRect(boxX + 4, boxY - 10, 1, 12);            // left
-  ctx.fillRect(boxX + 4 + nameW - 1, boxY - 10, 1, 12); // right
+  ctx.fillStyle = isceleb ? '#f5d06e' : '#ff3300';
+  ctx.fillRect(LX+3,      LY-10, nw, 1); // top
+  ctx.fillRect(LX+3,      LY,    nw, 1); // bottom
+  ctx.fillRect(LX+3,      LY-10, 1, 11); // left
+  ctx.fillRect(LX+3+nw-1, LY-10, 1, 11); // right
 
-  // Name text — bright, no shadow tricks
-  ctx.fillStyle = nameFg;
+  ctx.fillStyle = isceleb ? '#ffe066' : '#ff7733';
   ctx.textBaseline = 'top';
-  ctx.fillText(name, boxX + 8, boxY - 8);
+  ctx.fillText(name, LX+6, LY-8);
 
-  // ---- DIALOGUE TEXT ----
+  // ---- BODY TEXT ----
   ctx.fillStyle = '#ffffff';
   ctx.font = '6px "Press Start 2P"';
-  const maxLineW = boxW - 12;
+  const maxW = LW - 10;
   const words = dialogue.displayed.split(' ');
   const lines = [];
   let cur = '';
   for (const w of words) {
     const test = cur ? cur + ' ' + w : w;
-    if (ctx.measureText(test).width > maxLineW) {
-      if (cur) lines.push(cur);
-      cur = w;
-    } else {
-      cur = test;
-    }
+    if (ctx.measureText(test).width > maxW) { if (cur) lines.push(cur); cur = w; }
+    else cur = test;
   }
   if (cur) lines.push(cur);
+  lines.slice(0, 5).forEach((l, i) => ctx.fillText(l, LX+5, LY+6 + i*10));
 
-  const lineH = 9;
-  const textStartY = boxY + 6;
-  lines.slice(0, 5).forEach((l, i) => {
-    ctx.fillText(l, boxX + 6, textStartY + i * lineH);
-  });
-
-  // Blinking ▼ prompt when complete
+  // Blinking arrow
   if (dialogue.complete && Math.floor(gameTime / 350) % 2 === 0) {
     ctx.fillStyle = '#6baf3c';
-    ctx.font = '6px "Press Start 2P"';
-    ctx.fillText('\u25BC', boxX + boxW - 10, boxY + boxH - 9);
+    ctx.fillText('\u25BC', LX+LW-9, LY+LH-10);
   }
+
+  ctx.restore();
 }
 
 // ============================================================
@@ -2782,8 +3502,9 @@ function draw() {
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
   drawMap();
+  drawBrandStands();
 
-  // Gather renderables for y-sorting
+  // Gather renderables for y-sorted character drawing
   const renderables = [];
   for (const npc of NPCS) {
     // Cull offscreen
