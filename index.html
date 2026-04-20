@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Albert Park '25 — Grand Prix RPG</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #0a0a0a;
+    overflow: hidden;
+    font-family: 'Press Start 2P', monospace;
+    color: #f5d06e;
+  }
+  body {
+    display: flex; justify-content: center; align-items: center;
+    background: radial-gradient(ellipse at center, #1a1a0a 0%, #000 100%);
+    position: fixed; inset: 0;
+  }
+  #wrap {
+    position: relative;
+    /* Scale 160×144 to fill screen, keeping pixel-perfect aspect ratio */
+    width: min(100vw, calc(100vh * 160 / 144));
+    height: min(100vh, calc(100vw * 144 / 160));
+    aspect-ratio: 160 / 144;
+    image-rendering: pixelated;
+    box-shadow: 0 0 40px rgba(196, 132, 42, 0.4), 0 0 80px rgba(45, 80, 22, 0.3);
+    border: 3px solid #2d5016;
+    background: #000;
+    flex-shrink: 0;
+  }
+  canvas {
+    display: block;
+    width: 100%; height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #scanlines {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 3px);
+    z-index: 10;
+  }
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.65) 100%);
+    z-index: 9;
+  }
+  #title {
+    position: absolute; top: 4px; left: 5px;
+    color: #ff3300; font-size: 6px;
+    text-shadow: 1px 1px 0 #000; z-index: 11; letter-spacing: 1px;
+    pointer-events: none;
+  }
+  #subtitle {
+    position: absolute; top: 14px; left: 5px;
+    color: #f5d06e; font-size: 5px;
+    text-shadow: 1px 1px 0 #000; z-index: 11; pointer-events: none;
+  }
+  #kbd-controls {
+    position: absolute; bottom: 4px; right: 6px;
+    color: #6baf3c; font-size: 5px;
+    text-shadow: 1px 1px 0 #000; z-index: 11; text-align: right; line-height: 1.6;
+    pointer-events: none;
+  }
+  #startScreen {
+    position: absolute; inset: 0;
+    background: #0a0a0a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='4' fill='%230a0a0a'/%3E%3Crect width='1' height='1' x='0' y='0' fill='%231a1a0a'/%3E%3C/svg%3E");
+    z-index: 20;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 40px; cursor: pointer;
+  }
+  #startScreen h1 {
+    color: #ff3300; font-size: 22px; margin-bottom: 14px;
+    text-shadow: 3px 3px 0 #000, 6px 6px 0 #2d5016; letter-spacing: 2px;
+  }
+  #startScreen h2 {
+    color: #f5d06e; font-size: 11px; margin-bottom: 40px;
+    text-shadow: 2px 2px 0 #000;
+  }
+  #startScreen p {
+    color: #6baf3c; font-size: 9px; line-height: 2;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .blink { animation: blink 1s steps(2) infinite; margin-top: 30px; color: #fff !important; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ===== TOUCH CONTROLS ===== */
+  #touch { display: none; position: absolute; inset: 0; z-index: 12; pointer-events: none; }
+  body.touch #touch { display: block; }
+  body.touch #kbd-controls { display: none; }
+  .dpad {
+    position: absolute;
+    bottom: 16px; left: 16px;
+    width: 160px; height: 160px;
+    pointer-events: auto;
+  }
+  .dbtn {
+    position: absolute;
+    width: 54px; height: 54px;
+    background: rgba(26,26,26,0.7);
+    border: 3px solid #6baf3c;
+    color: #f5d06e;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    image-rendering: pixelated;
+    text-shadow: 1px 1px 0 #000;
+    box-shadow: 0 0 0 2px #000, inset 0 0 8px rgba(107,175,60,0.3);
+    transition: transform 0.05s;
+  }
+  .dbtn:active, .dbtn.pressed {
+    background: rgba(107,175,60,0.5);
+    transform: scale(0.92);
+  }
+  .dbtn.up    { top: 0; left: 53px; }
+  .dbtn.down  { bottom: 0; left: 53px; }
+  .dbtn.left  { left: 0; top: 53px; }
+  .dbtn.right { right: 0; top: 53px; }
+
+  .abtn {
+    position: absolute;
+    bottom: 38px; right: 24px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ff6600, #c41f00);
+    border: 4px solid #f5d06e;
+    color: #fff;
+    font-size: 16px;
+    pointer-events: auto;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 2px #000, 0 4px 0 #8b1a00;
+    text-shadow: 2px 2px 0 #000;
+  }
+  .abtn:active, .abtn.pressed {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 2px #000, 0 0 0 #8b1a00;
+  }
+
+  /* Hide overlay text on small screens */
+  @media (max-width: 600px) {
+    #title { font-size: 8px; }
+    #subtitle { font-size: 6px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="160" height="144"></canvas>
+  <div id="vignette"></div>
+  <div id="scanlines"></div>
+  <div id="title">ALBERT PARK '25</div>
+  <div id="subtitle">GRAND PRIX RPG</div>
+  <div id="kbd-controls">ARROWS: MOVE<br>SPACE: TALK</div>
+  <div id="touch">
+    <div class="dpad">
+      <div class="dbtn up"    data-dir="up">&#9650;</div>
+      <div class="dbtn down"  data-dir="down">&#9660;</div>
+      <div class="dbtn left"  data-dir="left">&#9664;</div>
+      <div class="dbtn right" data-dir="right">&#9654;</div>
+    </div>
+    <div class="abtn" data-action="space">A</div>
+  </div>
+  <div id="startScreen">
+    <h1>ALBERT PARK '25</h1>
+    <h2>AUSTRALIAN GRAND PRIX RPG</h2>
+    <p>G'DAY MATE. WELCOME TO MELBOURNE.</p>
+    <p>WALK THE PADDOCK. MEET THE LEGENDS.</p>
+    <p>VISIT THE SPONSORS. SOAK UP THE RACE.</p>
+    <p class="blink">PRESS ANY KEY / TAP TO START</p>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// --- DEVICE DETECTION ---
+// ============================================================
+const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+if (IS_TOUCH) document.body.classList.add('touch');
+
+// ============================================================
+// --- CONSTANTS & CONFIG ---
+// ============================================================
+const TILE = 16;                 // 16px tiles — each character fills one tile nicely
+const VIEW_W = 160;              // Game Boy width
+const VIEW_H = 144;              // Game Boy height
+const VIEW_TILES_X = 10;         // tiles visible horizontally
+const VIEW_TILES_Y = 9;          // tiles visible vertically
+const MAP_W = 160;               // big map
+const MAP_H = 120;
+const MOVE_MS = 110;
+
+const canvas = document.getElementById('game');
+canvas.width = VIEW_W;
+canvas.height = VIEW_H;
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+// Tile types
+const T = {
+  GRASS: 0, GRASS_DARK: 1, GRASS_TUFT: 2,
+  DIRT: 3, SAND: 4,
+  TARMAC: 5, TARMAC_LINE: 6,
+  KERB_RED: 7, KERB_WHITE: 8,
+  WATER: 9, WATER_EDGE: 10,
+  BUILDING: 11, FENCE: 12,
+  PATH: 13, PATH_DARK: 14,
+  GRANDSTAND: 15,
+  TENT_RED: 16, TENT_YELLOW: 17, TENT_BLUE: 18, TENT_GREEN: 19, TENT_ORANGE: 20, TENT_PURPLE: 21,
+  PIT: 22, PIT_WALL: 23,
+  TREE: 24, FLAG: 25, PODIUM: 26,
+  ROAD: 27, ROAD_LINE: 28,
+  BIG_SCREEN: 29, PYLON: 30,
+  STAGE: 31, BATMOBILE: 32,
+  BUSH: 33,
+  // Brand stands — each tile visually represents the sponsor
+  STAND_ROLEX: 34, STAND_DHL: 35, STAND_PIRELLI: 36, STAND_AWS: 37,
+  STAND_ARAMCO: 38, STAND_HEINEKEN: 39, STAND_SINGAPORE: 40, STAND_SALESFORCE: 41,
+  STAND_LEGO: 42, STAND_LENOVO: 43, STAND_MONSTER: 44, STAND_MASTERCARD: 45,
+  STAND_TAGHEUER: 46, STAND_SHELL: 47, STAND_MOET: 48, STAND_VISITVIC: 49,
+  STAND_VISITSAUDI: 50, STAND_NETAPP: 51, STAND_CRYPTO: 52,
+};
+
+const WALKABLE = new Set([
+  T.GRASS, T.GRASS_DARK, T.GRASS_TUFT, T.DIRT, T.SAND,
+  T.TARMAC, T.TARMAC_LINE, T.KERB_RED, T.KERB_WHITE,
+  T.PATH, T.PATH_DARK, T.PIT, T.ROAD, T.ROAD_LINE
+]);
+
+// ============================================================
+// --- TILEMAP GENERATION (based on Albert Park visitor map) ---
+// ============================================================
+// Map is 160x120. Coordinate system based on the visitor map grid A-Z / 1-15
+// Scale: roughly 6 tiles per grid letter, 7 tiles per grid number row
+//
+// Key features from the real map:
+//   - Albert Park Lake: central-left, large irregular water body
+//   - F1 circuit: wraps around the lake and the main paddock
+//   - Pit straight: south side, with pit buildings
+//   - Main Paddock / Motorsport Central: south-center of lake
+//   - Fan Zone: west of paddock
+//   - M-Lane: southwest corner near Gate 2
+//   - Legends Lane: south side, near Gate 1
+//   - Innovation Hub: southeast, near Gate 1
+//   - Pit Stop Park: north of lake (Batman-themed zone)
+//   - Gates: 1 (south), 2 (southwest), 3 (west), 5 (northwest), 8 (north), 9 (east), 10 (southeast)
+
+const map = [];
+for (let y = 0; y < MAP_H; y++) {
+  const row = [];
+  for (let x = 0; x < MAP_W; x++) {
+    const n = ((x * 7 + y * 13 + x*y) % 13);
+    if (n < 2) row.push(T.GRASS_DARK);
+    else if (n === 2) row.push(T.GRASS_TUFT);
+    else row.push(T.GRASS);
+  }
+  map.push(row);
+}
+
+function setTile(x, y, t) {
+  if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) map[y][x] = t;
+}
+function fillRect(x1, y1, x2, y2, t) {
+  for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) setTile(x, y, t);
+}
+function drawLineTiles(x1, y1, x2, y2, t, thickness = 1) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const steps = Math.max(Math.abs(dx), Math.abs(dy)) || 1;
+  for (let i = 0; i <= steps; i++) {
+    const x = Math.round(x1 + (dx * i) / steps);
+    const y = Math.round(y1 + (dy * i) / steps);
+    const r = Math.floor(thickness/2);
+    for (let ty = -r; ty <= r; ty++) {
+      for (let tx = -r; tx <= r; tx++) {
+        setTile(x + tx, y + ty, t);
+      }
+    }
+  }
+}
+
+// --- ROADS (surrounding streets from map) ---
+// Kings Way / Queens Road along top (row 1-3)
+fillRect(0, 2, MAP_W - 1, 4, T.ROAD);
+for (let x = 0; x < MAP_W; x += 4) setTile(x, 3, T.ROAD_LINE);
+// St Kilda Road / Canterbury along bottom
+fillRect(0, MAP_H - 6, MAP_W - 1, MAP_H - 4, T.ROAD);
+for (let x = 0; x < MAP_W; x += 4) setTile(x, MAP_H - 5, T.ROAD_LINE);
+// Fitzroy St east edge
+fillRect(MAP_W - 6, 0, MAP_W - 4, MAP_H - 1, T.ROAD);
+// Albert Road west edge
+fillRect(4, 0, 6, MAP_H - 1, T.ROAD);
+
+// --- ALBERT PARK LAKE (irregular shape based on map) ---
+// Big kidney-shaped lake occupying center-west
+function drawLake() {
+  // Main oval body
+  const cx = 64, cy = 55;
+  for (let y = 18; y < 90; y++) {
+    for (let x = 20; x < 110; x++) {
+      // Lake boundary as blended ellipses
+      const e1 = ((x - 55) / 35) ** 2 + ((y - 45) / 22) ** 2;
+      const e2 = ((x - 80) / 25) ** 2 + ((y - 65) / 18) ** 2;
+      const e3 = ((x - 40) / 18) ** 2 + ((y - 70) / 14) ** 2;
+      const e4 = ((x - 90) / 14) ** 2 + ((y - 35) / 10) ** 2;
+      const inside = e1 < 1 || e2 < 1 || e3 < 1 || e4 < 1;
+      // carve out the paddock peninsula (south-center)
+      const penin = (x >= 68 && x <= 92 && y >= 55 && y <= 78);
+      if (inside && !penin) {
+        setTile(x, y, T.WATER);
+      }
+    }
+  }
+  // Shoreline edge tiles
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      if (map[y][x] === T.WATER) {
+        const neighbours = [[1,0],[-1,0],[0,1],[0,-1]];
+        for (const [dx, dy] of neighbours) {
+          const nx = x + dx, ny = y + dy;
+          if (nx >= 0 && ny >= 0 && nx < MAP_W && ny < MAP_H) {
+            const t = map[ny][nx];
+            if (t === T.GRASS || t === T.GRASS_DARK || t === T.GRASS_TUFT) {
+              setTile(nx, ny, T.WATER_EDGE);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+drawLake();
+
+// --- F1 CIRCUIT (wraps around the lake, following Albert Park's real shape) ---
+// The track goes: pit straight (south) -> turn 1 (southeast) -> loop around lake east/north -> back down west side
+// Based on the visitor map: track is just outside the lake
+
+const trackPath = [
+  // Start of pit straight (south of lake, south-west)
+  [35, 85], [50, 89], [70, 92], [90, 94], [108, 93],
+  // Turn 1-3 (east side)
+  [118, 88], [124, 80], [126, 70], [125, 58], [123, 48],
+  // Top-east, continuing north
+  [118, 38], [110, 28], [100, 20], [88, 15], [72, 12],
+  // Top of map, heading west
+  [55, 13], [40, 16], [28, 22],
+  // West side going south
+  [20, 32], [15, 45], [14, 58], [15, 70], [18, 80],
+  // Back to pit straight
+  [24, 85], [32, 86], [35, 85]
+];
+
+// Draw tarmac
+for (let i = 0; i < trackPath.length - 1; i++) {
+  drawLineTiles(trackPath[i][0], trackPath[i][1], trackPath[i+1][0], trackPath[i+1][1], T.TARMAC, 3);
+}
+
+// Centre line on pit straight
+for (let x = 40; x < 100; x += 3) {
+  setTile(x, 90, T.TARMAC_LINE);
+}
+
+// Kerbs at turns
+const kerbSpots = [
+  [108, 93, T.KERB_RED], [118, 88, T.KERB_WHITE], [124, 80, T.KERB_RED],
+  [126, 70, T.KERB_WHITE], [123, 48, T.KERB_RED], [118, 38, T.KERB_WHITE],
+  [100, 20, T.KERB_RED], [72, 12, T.KERB_WHITE], [28, 22, T.KERB_RED],
+  [14, 58, T.KERB_WHITE], [24, 85, T.KERB_RED]
+];
+kerbSpots.forEach(([x, y, t]) => {
+  setTile(x, y, t); setTile(x+1, y, t); setTile(x, y+1, t); setTile(x+1, y+1, t);
+});
+
+// --- PIT LANE & GARAGES (south side of track, row 13-14 on map) ---
+// Pit lane runs parallel to pit straight
+fillRect(40, 94, 100, 96, T.PIT);
+// Pit buildings (garages)
+for (let x = 40; x < 100; x += 3) {
+  fillRect(x, 97, x+2, 100, T.BUILDING);
+}
+// Pit wall
+for (let x = 40; x < 100; x++) setTile(x, 93, T.PIT_WALL);
+
+// --- MAIN PADDOCK / MOTORSPORT CENTRAL (in the peninsula, grid L-P, row 12-13) ---
+// The paddock sits between the lake and pit straight
+fillRect(68, 60, 92, 78, T.PATH);
+// Paddock Club buildings
+fillRect(72, 62, 75, 66, T.BUILDING);
+fillRect(82, 62, 85, 66, T.BUILDING);
+fillRect(77, 70, 83, 74, T.BUILDING);
+// Podium
+setTile(80, 68, T.PODIUM); setTile(81, 68, T.PODIUM);
+// Flags around paddock
+setTile(69, 63, T.FLAG); setTile(91, 63, T.FLAG);
+setTile(69, 77, T.FLAG); setTile(91, 77, T.FLAG);
+
+// --- FAN ZONE (west of paddock, grid J-K row 12) ---
+fillRect(56, 62, 66, 78, T.PATH);
+fillRect(58, 64, 60, 67, T.STAGE);  // Crown Main Stage area
+// Singapore Airlines + Salesforce stands in fan zone
+setTile(59, 65, T.STAND_SINGAPORE); setTile(60, 65, T.STAND_SINGAPORE);
+setTile(59, 64, T.STAND_SINGAPORE); setTile(60, 64, T.STAND_SINGAPORE);
+setTile(63, 65, T.STAND_SALESFORCE); setTile(64, 65, T.STAND_SALESFORCE);
+setTile(63, 64, T.STAND_SALESFORCE); setTile(64, 64, T.STAND_SALESFORCE);
+// LEGO + Lenovo + Monster + Mastercard
+setTile(59, 70, T.STAND_LEGO); setTile(60, 70, T.STAND_LEGO);
+setTile(59, 69, T.STAND_LEGO); setTile(60, 69, T.STAND_LEGO);
+setTile(63, 70, T.STAND_LENOVO); setTile(64, 70, T.STAND_LENOVO);
+setTile(63, 69, T.STAND_LENOVO); setTile(64, 69, T.STAND_LENOVO);
+setTile(59, 75, T.STAND_MONSTER); setTile(60, 75, T.STAND_MONSTER);
+setTile(59, 74, T.STAND_MONSTER); setTile(60, 74, T.STAND_MONSTER);
+setTile(63, 75, T.STAND_MASTERCARD); setTile(64, 75, T.STAND_MASTERCARD);
+setTile(63, 74, T.STAND_MASTERCARD); setTile(64, 74, T.STAND_MASTERCARD);
+
+// --- M-LANE PRECINCT (southwest, grid H-I row 12-14) ---
+// Between Fan Zone and Gate 2
+fillRect(40, 68, 54, 82, T.PATH);
+// M-Lane brand stands (Rolex, DHL, Pirelli, AWS, Aramco, Heineken)
+setTile(42, 70, T.STAND_ROLEX);    setTile(43, 70, T.STAND_ROLEX);
+setTile(42, 69, T.STAND_ROLEX);    setTile(43, 69, T.STAND_ROLEX);
+setTile(45, 70, T.STAND_DHL);      setTile(46, 70, T.STAND_DHL);
+setTile(45, 69, T.STAND_DHL);      setTile(46, 69, T.STAND_DHL);
+setTile(48, 70, T.STAND_PIRELLI);  setTile(49, 70, T.STAND_PIRELLI);
+setTile(48, 69, T.STAND_PIRELLI);  setTile(49, 69, T.STAND_PIRELLI);
+setTile(42, 74, T.STAND_AWS);      setTile(43, 74, T.STAND_AWS);
+setTile(42, 73, T.STAND_AWS);      setTile(43, 73, T.STAND_AWS);
+setTile(45, 74, T.STAND_ARAMCO);   setTile(46, 74, T.STAND_ARAMCO);
+setTile(45, 73, T.STAND_ARAMCO);   setTile(46, 73, T.STAND_ARAMCO);
+setTile(48, 74, T.STAND_HEINEKEN); setTile(49, 74, T.STAND_HEINEKEN);
+setTile(48, 73, T.STAND_HEINEKEN); setTile(49, 73, T.STAND_HEINEKEN);
+// Brabham Suites (near M-Lane)
+fillRect(36, 76, 40, 80, T.BUILDING);
+
+// --- LEGENDS LANE (south of paddock, near Gate 1) ---
+fillRect(68, 100, 100, 108, T.PATH);
+// Tag Heuer, Shell, Moet, Visit Victoria brand stands
+setTile(70, 102, T.STAND_TAGHEUER); setTile(71, 102, T.STAND_TAGHEUER);
+setTile(70, 101, T.STAND_TAGHEUER); setTile(71, 101, T.STAND_TAGHEUER);
+setTile(74, 102, T.STAND_SHELL);    setTile(75, 102, T.STAND_SHELL);
+setTile(74, 101, T.STAND_SHELL);    setTile(75, 101, T.STAND_SHELL);
+setTile(78, 102, T.STAND_MOET);     setTile(79, 102, T.STAND_MOET);
+setTile(78, 101, T.STAND_MOET);     setTile(79, 101, T.STAND_MOET);
+setTile(82, 102, T.STAND_VISITVIC); setTile(83, 102, T.STAND_VISITVIC);
+setTile(82, 101, T.STAND_VISITVIC); setTile(83, 101, T.STAND_VISITVIC);
+// Decorative/historic tents for Legends Lane (non-exhibitor)
+fillRect(87, 102, 88, 103, T.TENT_RED);
+fillRect(90, 102, 91, 103, T.TENT_YELLOW);
+fillRect(93, 102, 94, 103, T.TENT_BLUE);
+
+// --- INNOVATION HUB (southeast, grid R-U row 14-15) ---
+fillRect(102, 100, 130, 108, T.PATH);
+// Visit Saudi, NetApp, Crypto brand stands
+setTile(104, 102, T.STAND_VISITSAUDI); setTile(105, 102, T.STAND_VISITSAUDI);
+setTile(104, 101, T.STAND_VISITSAUDI); setTile(105, 101, T.STAND_VISITSAUDI);
+setTile(108, 102, T.STAND_NETAPP);     setTile(109, 102, T.STAND_NETAPP);
+setTile(108, 101, T.STAND_NETAPP);     setTile(109, 101, T.STAND_NETAPP);
+setTile(112, 102, T.STAND_CRYPTO);     setTile(113, 102, T.STAND_CRYPTO);
+setTile(112, 101, T.STAND_CRYPTO);     setTile(113, 101, T.STAND_CRYPTO);
+// Generic innovation tents
+fillRect(116, 102, 117, 103, T.TENT_ORANGE);
+fillRect(119, 102, 120, 103, T.TENT_PURPLE);
+fillRect(122, 102, 123, 103, T.TENT_BLUE);
+// Innovation Hub main stage
+fillRect(125, 104, 128, 107, T.STAGE);
+
+// --- PIT STOP PARK (DC Super Heroes zone, north of lake, grid K-N row 7-9) ---
+fillRect(60, 38, 86, 52, T.PATH);
+// Gotham tower (big building)
+fillRect(70, 40, 74, 45, T.BUILDING);
+// Batmobile
+setTile(76, 42, T.BATMOBILE); setTile(77, 42, T.BATMOBILE);
+// Slide
+fillRect(64, 46, 68, 48, T.TENT_PURPLE);
+// Activity tents
+fillRect(80, 46, 81, 47, T.TENT_BLUE);
+fillRect(80, 49, 81, 50, T.TENT_YELLOW);
+
+// --- GRANDSTANDS (various around track) ---
+// Fangio (near pit exit)
+fillRect(28, 88, 34, 90, T.GRANDSTAND);
+// Jones
+fillRect(42, 91, 48, 92, T.GRANDSTAND);
+// Clark/Button
+fillRect(54, 91, 60, 92, T.GRANDSTAND);
+// Senna
+fillRect(62, 91, 68, 92, T.GRANDSTAND);
+// Prost
+fillRect(70, 91, 76, 92, T.GRANDSTAND);
+// Schumacher
+fillRect(86, 91, 92, 92, T.GRANDSTAND);
+// Webber (east side)
+fillRect(120, 62, 122, 72, T.GRANDSTAND);
+// Moss (east side)
+fillRect(120, 48, 122, 58, T.GRANDSTAND);
+// Ricciardo/Brabham (north)
+fillRect(60, 15, 70, 17, T.GRANDSTAND);
+fillRect(75, 15, 85, 17, T.GRANDSTAND);
+// Lauda (west)
+fillRect(16, 50, 18, 60, T.GRANDSTAND);
+// Hill
+fillRect(16, 62, 18, 72, T.GRANDSTAND);
+
+// --- FENCES inside circuit (safety fencing) ---
+// just a few decorative spots
+for (let x = 36; x < 104; x += 4) setTile(x, 88, T.FENCE);
+
+// --- ENTRY GATES & PATHS ---
+// Gate 1 (south-center)
+fillRect(82, 108, 84, 114, T.PATH);
+// Gate 2 (southwest)
+fillRect(32, 108, 34, 114, T.PATH);
+// Gate 3 (west)
+fillRect(8, 65, 14, 67, T.PATH);
+// Gate 5 (northwest)
+fillRect(20, 8, 22, 14, T.PATH);
+// Gate 8 (north-central)
+fillRect(78, 6, 80, 12, T.PATH);
+// Gate 9 (east)
+fillRect(128, 38, 134, 40, T.PATH);
+// Gate 10 (southeast)
+fillRect(128, 82, 134, 84, T.PATH);
+
+// Connecting paths
+fillRect(82, 108, 84, 100, T.PATH);   // Gate 1 to Legends
+fillRect(32, 82, 34, 108, T.PATH);    // Gate 2 to M-Lane
+fillRect(14, 65, 40, 67, T.PATH);     // Gate 3 connector
+fillRect(78, 12, 80, 38, T.PATH);     // Gate 8 to Pit Stop Park
+
+// --- BIG SCREENS / SUPERSCREENS ---
+setTile(55, 88, T.BIG_SCREEN); setTile(56, 88, T.BIG_SCREEN);
+setTile(95, 88, T.BIG_SCREEN); setTile(96, 88, T.BIG_SCREEN);
+setTile(62, 58, T.BIG_SCREEN); setTile(63, 58, T.BIG_SCREEN);
+
+// --- SAND TRAPS at corners ---
+fillRect(120, 82, 124, 86, T.SAND);
+fillRect(16, 80, 20, 84, T.SAND);
+fillRect(108, 16, 112, 20, T.SAND);
+fillRect(30, 18, 34, 22, T.SAND);
+
+// --- TREES (eucalyptus scattered, denser along boundaries) ---
+const treeSpots = [
+  // North edge
+  [10, 6], [18, 5], [30, 6], [42, 5], [60, 5], [76, 5], [92, 5], [108, 6], [120, 5], [140, 6],
+  // East edge
+  [148, 20], [150, 40], [148, 60], [150, 80], [148, 100], [145, 110],
+  // South edge
+  [10, 110], [22, 112], [38, 112], [55, 112], [72, 112], [90, 112], [110, 112], [128, 112], [138, 110],
+  // West edge
+  [10, 25], [8, 40], [10, 55], [8, 75], [10, 95],
+  // Inside the park, scattered
+  [26, 32], [30, 42], [25, 55], [28, 68], [35, 78],
+  [96, 25], [105, 30], [110, 50], [115, 68], [108, 78],
+  [50, 20], [90, 30], [50, 55], [95, 72], [40, 85],
+  // Lakeside trees
+  [22, 45], [24, 60], [32, 72], [45, 78], [88, 78], [98, 68],
+];
+treeSpots.forEach(([x, y]) => {
+  if (x >= 0 && x < MAP_W && y >= 0 && y < MAP_H && WALKABLE.has(map[y][x])) {
+    setTile(x, y, T.TREE);
+  } else if (x >= 0 && x < MAP_W && y >= 0 && y < MAP_H && (map[y][x] === T.GRASS || map[y][x] === T.GRASS_DARK || map[y][x] === T.GRASS_TUFT)) {
+    setTile(x, y, T.TREE);
+  }
+});
+
+// --- BUSHES (decorative) ---
+const bushSpots = [
+  [26, 48], [30, 50], [50, 48], [55, 50], [100, 48], [105, 55],
+  [40, 90], [104, 90], [36, 70], [110, 70],
+];
+bushSpots.forEach(([x, y]) => {
+  if (map[y][x] === T.GRASS || map[y][x] === T.GRASS_DARK) setTile(x, y, T.BUSH);
+});
+
+// ============================================================
+// --- TILE DRAWING (16x16 per tile, detailed) ---
+// ============================================================
+let gameTime = 0;
+
+function drawTile(t, px, py) {
+  switch(t) {
+    case T.GRASS:
+      ctx.fillStyle = '#4a7c2f'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#3d6b24';
+      ctx.fillRect(px+3, py+5, 1, 1); ctx.fillRect(px+10, py+11, 1, 1);
+      ctx.fillRect(px+13, py+3, 1, 1);
+      break;
+    case T.GRASS_DARK:
+      ctx.fillStyle = '#2d5016'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#1f3a0f';
+      ctx.fillRect(px+4, py+6, 1, 1); ctx.fillRect(px+11, py+10, 1, 1);
+      break;
+    case T.GRASS_TUFT:
+      ctx.fillStyle = '#4a7c2f'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#8b5e1a';
+      ctx.fillRect(px+7, py+8, 1, 4); ctx.fillRect(px+9, py+7, 1, 5);
+      ctx.fillStyle = '#c4842a';
+      ctx.fillRect(px+7, py+7, 1, 1); ctx.fillRect(px+9, py+6, 1, 1);
+      break;
+    case T.DIRT:
+      ctx.fillStyle = '#8b5e1a'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#6b4713';
+      ctx.fillRect(px+3, py+4, 2, 1); ctx.fillRect(px+10, py+10, 2, 1);
+      break;
+    case T.SAND:
+      ctx.fillStyle = '#e8a84c'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#c4842a';
+      ctx.fillRect(px+4, py+5, 1, 1); ctx.fillRect(px+11, py+11, 1, 1);
+      ctx.fillRect(px+7, py+9, 1, 1);
+      break;
+    case T.TARMAC:
+      ctx.fillStyle = '#2c2c2c'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#3d3d3d';
+      ctx.fillRect(px+3, py+6, 1, 1); ctx.fillRect(px+11, py+12, 1, 1);
+      break;
+    case T.TARMAC_LINE:
+      ctx.fillStyle = '#2c2c2c'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#f5f5f5'; ctx.fillRect(px+6, py+7, 4, 2);
+      break;
+    case T.KERB_RED:
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(px, py, 8, 8); ctx.fillRect(px+8, py+8, 8, 8);
+      break;
+    case T.KERB_WHITE:
+      ctx.fillStyle = '#fff'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#ff3300';
+      ctx.fillRect(px, py, 8, 8); ctx.fillRect(px+8, py+8, 8, 8);
+      break;
+    case T.WATER: {
+      ctx.fillStyle = '#1a4a6b'; ctx.fillRect(px, py, TILE, TILE);
+      const wave = Math.floor(gameTime / 500) % 3;
+      ctx.fillStyle = '#2a6b8b';
+      ctx.fillRect(px+2+wave, py+4, 4, 1);
+      ctx.fillRect(px+9-wave, py+10, 4, 1);
+      ctx.fillStyle = '#3a8bab';
+      ctx.fillRect(px+3+wave, py+4, 1, 1);
+      break;
+    }
+    case T.WATER_EDGE:
+      ctx.fillStyle = '#2a6b8b'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#c4842a';
+      ctx.fillRect(px, py+13, TILE, 3);
+      ctx.fillStyle = '#8b5e1a';
+      ctx.fillRect(px, py+15, TILE, 1);
+      break;
+    case T.BUILDING:
+      ctx.fillStyle = '#3d3d3d'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#2c2c2c'; ctx.fillRect(px, py+13, TILE, 3);
+      ctx.fillStyle = '#555'; ctx.fillRect(px+2, py+2, 4, 4); ctx.fillRect(px+10, py+2, 4, 4);
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px, py, TILE, 1);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+2, py+3, 2, 1); ctx.fillRect(px+10, py+3, 2, 1);
+      break;
+    case T.FENCE:
+      ctx.fillStyle = '#4a7c2f'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(px, py+7, TILE, 1);
+      ctx.fillRect(px+2, py+4, 1, 8); ctx.fillRect(px+8, py+4, 1, 8); ctx.fillRect(px+13, py+4, 1, 8);
+      break;
+    case T.PATH:
+      ctx.fillStyle = '#c4842a'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#a86d1c';
+      ctx.fillRect(px+3, py+5, 1, 1); ctx.fillRect(px+11, py+10, 1, 1);
+      ctx.fillRect(px+7, py+3, 1, 1);
+      break;
+    case T.PATH_DARK:
+      ctx.fillStyle = '#8b5e1a'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#6b4713';
+      ctx.fillRect(px+3, py+5, 1, 1); ctx.fillRect(px+11, py+11, 1, 1);
+      break;
+    case T.GRANDSTAND:
+      ctx.fillStyle = '#555'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#3d3d3d';
+      for (let i = 0; i < 4; i++) ctx.fillRect(px, py+i*4, TILE, 1);
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+2, py+2, 2, 1); ctx.fillRect(px+10, py+10, 2, 1);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+6, py+6, 2, 1);
+      break;
+    case T.TENT_RED:    drawTent(px, py, '#ff3300', '#8b1a00'); break;
+    case T.TENT_YELLOW: drawTent(px, py, '#f5d06e', '#8b5e1a'); break;
+    case T.TENT_BLUE:   drawTent(px, py, '#3a7bbd', '#1a4a7b'); break;
+    case T.TENT_GREEN:  drawTent(px, py, '#6baf3c', '#2d5016'); break;
+    case T.TENT_ORANGE: drawTent(px, py, '#ff8800', '#c45200'); break;
+    case T.TENT_PURPLE: drawTent(px, py, '#8b4a9b', '#4a1a5b'); break;
+    case T.PIT:
+      ctx.fillStyle = '#3d3d3d'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#f5f5f5';
+      ctx.fillRect(px, py+1, TILE, 1); ctx.fillRect(px, py+14, TILE, 1);
+      break;
+    case T.PIT_WALL:
+      ctx.fillStyle = '#fff'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px, py+8, TILE, 4);
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px, py, TILE, 2); ctx.fillRect(px, py+14, TILE, 2);
+      break;
+    case T.TREE:
+      ctx.fillStyle = '#2d5016'; ctx.fillRect(px, py, TILE, TILE);
+      // Eucalyptus trunk (whitish grey)
+      ctx.fillStyle = '#a89078';
+      ctx.fillRect(px+7, py+10, 2, 6);
+      ctx.fillStyle = '#8b7860';
+      ctx.fillRect(px+7, py+11, 1, 1); ctx.fillRect(px+7, py+13, 1, 1);
+      // Foliage — eucalyptus blue-green
+      ctx.fillStyle = '#4a7c6f';
+      ctx.fillRect(px+3, py+2, 10, 8);
+      ctx.fillRect(px+2, py+4, 12, 4);
+      ctx.fillStyle = '#6baf8f';
+      ctx.fillRect(px+4, py+3, 3, 3); ctx.fillRect(px+9, py+5, 3, 3);
+      ctx.fillStyle = '#3d6b5f';
+      ctx.fillRect(px+5, py+7, 2, 2); ctx.fillRect(px+10, py+3, 2, 2);
+      // red/pink flower
+      ctx.fillStyle = '#ff6688';
+      ctx.fillRect(px+6, py+4, 1, 1); ctx.fillRect(px+11, py+7, 1, 1);
+      break;
+    case T.BUSH:
+      ctx.fillStyle = '#4a7c2f'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#3d6b24';
+      ctx.fillRect(px+3, py+7, 10, 6);
+      ctx.fillStyle = '#6baf3c';
+      ctx.fillRect(px+4, py+7, 3, 3); ctx.fillRect(px+9, py+8, 3, 3);
+      ctx.fillStyle = '#8b5e1a';
+      ctx.fillRect(px+7, py+12, 2, 2);
+      break;
+    case T.FLAG: {
+      ctx.fillStyle = '#4a7c2f'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px+7, py+2, 1, 14);
+      const flagWave = Math.floor(gameTime / 200) % 2;
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+8, py+2+flagWave, 6, 4);
+      ctx.fillStyle = '#fff'; ctx.fillRect(px+9, py+3+flagWave, 1, 1); ctx.fillRect(px+12, py+4+flagWave, 1, 1);
+      break;
+    }
+    case T.PODIUM:
+      ctx.fillStyle = '#c4842a'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+2, py+8, 4, 6); ctx.fillRect(px+6, py+4, 4, 10); ctx.fillRect(px+10, py+10, 4, 4);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(px+3, py+10, 2, 1); ctx.fillRect(px+7, py+7, 2, 1); ctx.fillRect(px+11, py+12, 2, 1);
+      break;
+    case T.ROAD:
+      ctx.fillStyle = '#2c2c2c'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#3d3d3d';
+      ctx.fillRect(px+4, py+3, 1, 1); ctx.fillRect(px+11, py+10, 1, 1);
+      break;
+    case T.ROAD_LINE:
+      ctx.fillStyle = '#2c2c2c'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+6, py+6, 4, 4);
+      break;
+    case T.BIG_SCREEN: {
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px, py, TILE, TILE);
+      const flash = Math.floor(gameTime / 300) % 3;
+      ctx.fillStyle = ['#ff3300', '#f5d06e', '#6baf3c'][flash];
+      ctx.fillRect(px+2, py+3, 12, 8);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(px+3, py+4, 2, 2); ctx.fillRect(px+8, py+5, 3, 1);
+      ctx.fillStyle = '#444';
+      ctx.fillRect(px+7, py+12, 2, 4);
+      break;
+    }
+    case T.STAGE:
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#c41f3e';
+      ctx.fillRect(px+1, py+4, 14, 10);
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+3, py+6, 2, 2); ctx.fillRect(px+11, py+6, 2, 2);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(px+6, py+9, 4, 2);
+      break;
+    case T.BATMOBILE:
+      ctx.fillStyle = '#c4842a'; ctx.fillRect(px, py, TILE, TILE);
+      // car body
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(px+1, py+7, 14, 5);
+      ctx.fillRect(px+3, py+5, 10, 3);
+      ctx.fillStyle = '#555';
+      ctx.fillRect(px+4, py+6, 3, 1); ctx.fillRect(px+9, py+6, 3, 1);
+      // wheels
+      ctx.fillStyle = '#000';
+      ctx.fillRect(px+2, py+11, 3, 3); ctx.fillRect(px+11, py+11, 3, 3);
+      // bat emblem (yellow)
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+7, py+9, 2, 1);
+      break;
+    // ---- BRAND STANDS ----
+    case T.STAND_ROLEX: {
+      // Deep green stand with gold watch face
+      ctx.fillStyle = '#0a2a0a'; ctx.fillRect(px, py, TILE, TILE);
+      // Stand base / counter
+      ctx.fillStyle = '#1a3a1a'; ctx.fillRect(px+1, py+10, 14, 5);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+1, py+10, 14, 1); // gold trim
+      // Giant watch face (circular approximated with pixels)
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+4, py+1, 8, 8);   // gold outer
+      ctx.fillStyle = '#fff';    ctx.fillRect(px+5, py+2, 6, 6);   // white dial
+      ctx.fillStyle = '#0a2a0a'; ctx.fillRect(px+4, py+1, 1, 1); ctx.fillRect(px+11, py+1, 1, 1);
+      ctx.fillRect(px+4, py+8, 1, 1); ctx.fillRect(px+11, py+8, 1, 1); // corner round
+      // Hour/minute hands
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(px+7, py+3, 1, 3); // hour hand
+      ctx.fillRect(px+7, py+4, 3, 1); // minute hand
+      // Crown (Rolex)
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+7, py+1, 2, 1);
+      // Rolex crown dots
+      ctx.fillRect(px+7, py, 1, 1); ctx.fillRect(px+9, py, 1, 1);
+      // Watch strap lugs
+      ctx.fillStyle = '#2a4a2a'; ctx.fillRect(px+6, py+8, 4, 2);
+      // Logo text area
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+4, py+11, 8, 2);
+      ctx.fillStyle = '#0a2a0a'; ctx.fillRect(px+5, py+11, 1, 1); ctx.fillRect(px+7, py+11, 1, 1); ctx.fillRect(px+9, py+11, 1, 1);
+      break;
+    }
+    case T.STAND_DHL: {
+      // Bold yellow stand with red stripe and parcel
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px, py+10, TILE, 6); // red lower band
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px, py+9, TILE, 1); // divider line
+      // Parcel box on counter
+      ctx.fillStyle = '#c4842a'; ctx.fillRect(px+3, py+3, 10, 7);
+      ctx.fillStyle = '#8b5e1a'; ctx.fillRect(px+3, py+9, 10, 1); // box bottom
+      ctx.fillRect(px+4, py+3, 1, 6); // box left edge
+      // Tape cross
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+7, py+3, 2, 7); ctx.fillRect(px+3, py+6, 10, 2);
+      // Arrow (DHL) on front
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+2, py+11, 8, 2);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+9, py+11, 1, 1); ctx.fillRect(px+10, py+12, 1, 1);
+      break;
+    }
+    case T.STAND_PIRELLI: {
+      // Black stand with stacked coloured tyres
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#2c2c2c'; ctx.fillRect(px+1, py+11, 14, 4); // counter
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+1, py+11, 14, 1); // gold trim
+      // Tyre stack: soft (red), medium (yellow), hard (white)
+      // Soft tyre
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+1, py+6, 4, 5);
+      ctx.fillStyle = '#000';    ctx.fillRect(px+2, py+7, 2, 3);
+      // Medium tyre
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+6, py+5, 4, 5);
+      ctx.fillStyle = '#000';    ctx.fillRect(px+7, py+6, 2, 3);
+      // Hard tyre
+      ctx.fillStyle = '#ddd';    ctx.fillRect(px+11, py+6, 4, 5);
+      ctx.fillStyle = '#000';    ctx.fillRect(px+12, py+7, 2, 3);
+      // Pirelli logo stripe (yellow/red)
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+1, py+1, 14, 2);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+1, py+3, 14, 1);
+      break;
+    }
+    case T.STAND_AWS: {
+      // Dark stand with glowing cloud/lightning
+      ctx.fillStyle = '#232f3e'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#444'; ctx.fillRect(px+1, py+11, 14, 4); // counter
+      // Cloud shape (AWS orange)
+      ctx.fillStyle = '#ff9900';
+      ctx.fillRect(px+3, py+5, 10, 4);
+      ctx.fillRect(px+2, py+6, 12, 2);
+      ctx.fillRect(px+5, py+4, 6, 2);
+      // Lightning bolt
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(px+8, py+3, 2, 3);
+      ctx.fillRect(px+7, py+6, 4, 1);
+      ctx.fillRect(px+6, py+7, 2, 3);
+      // Glowing screen
+      ctx.fillStyle = '#ff9900'; ctx.fillRect(px+2, py+12, 12, 2);
+      ctx.fillStyle = '#232f3e'; ctx.fillRect(px+4, py+12, 2, 1); ctx.fillRect(px+8, py+12, 2, 1);
+      break;
+    }
+    case T.STAND_ARAMCO: {
+      // Green pavilion with flame logo
+      ctx.fillStyle = '#003a1a'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#00a651'; ctx.fillRect(px+1, py+8, 14, 7); // pavilion body
+      ctx.fillStyle = '#004a20'; ctx.fillRect(px+1, py+14, 14, 1); // base
+      // Flame icon
+      ctx.fillStyle = '#ff8800';
+      ctx.fillRect(px+7, py+2, 2, 5);
+      ctx.fillRect(px+6, py+3, 4, 4);
+      ctx.fillStyle = '#ffcc00';
+      ctx.fillRect(px+7, py+4, 2, 2);
+      ctx.fillStyle = '#ff3300';
+      ctx.fillRect(px+6, py+6, 4, 1);
+      // White arch / pavilion top
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(px+1, py+8, 14, 1);
+      ctx.fillRect(px+4, py+8, 8, 1);
+      break;
+    }
+    case T.STAND_HEINEKEN: {
+      // Green stand with giant bottle
+      ctx.fillStyle = '#2d5016'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#4a8020'; ctx.fillRect(px+1, py+11, 14, 4); // base
+      // Bottle shape
+      ctx.fillStyle = '#2d8020'; // dark green glass
+      ctx.fillRect(px+6, py+1, 4, 10);   // bottle body
+      ctx.fillRect(px+7, py+10, 2, 2);   // neck
+      ctx.fillStyle = '#1a5010';
+      ctx.fillRect(px+6, py+1, 1, 10);   // shadow side
+      // Bottle cap (red)
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+6, py+1, 4, 2);
+      // Star label (Heineken red star)
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+7, py+5, 2, 1);
+      ctx.fillRect(px+6, py+6, 4, 1); ctx.fillRect(px+7, py+7, 2, 1);
+      // Foam
+      ctx.fillStyle = '#fff'; ctx.fillRect(px+6, py+1, 4, 1);
+      // Label
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+6, py+8, 4, 2);
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px+7, py+9, 1, 1);
+      break;
+    }
+    case T.STAND_SINGAPORE: {
+      // Blue pavilion with plane silhouette
+      ctx.fillStyle = '#1a4a7b'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#3a7bbd'; ctx.fillRect(px+1, py+9, 14, 6);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+1, py+9, 14, 1); // gold trim
+      // Plane silhouette (top-down)
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(px+7, py+2, 2, 7);  // fuselage
+      ctx.fillRect(px+3, py+5, 10, 2); // main wings
+      ctx.fillRect(px+6, py+8, 4, 1);  // tail
+      ctx.fillRect(px+5, py+9, 6, 1);  // horizontal stab
+      // Batik detail
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+2, py+10, 2, 1); ctx.fillRect(px+6, py+10, 1, 1); ctx.fillRect(px+10, py+10, 2, 1);
+      break;
+    }
+    case T.STAND_SALESFORCE: {
+      // Blue cloud CRM kiosk
+      ctx.fillStyle = '#032e61'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#00a1e0'; ctx.fillRect(px+1, py+10, 14, 5); // stand
+      // Big cloud shape
+      ctx.fillStyle = '#00a1e0';
+      ctx.fillRect(px+3, py+4, 10, 5);
+      ctx.fillRect(px+2, py+5, 12, 3);
+      ctx.fillRect(px+5, py+2, 6, 4);
+      ctx.fillRect(px+4, py+3, 8, 3);
+      // Screen on stand
+      ctx.fillStyle = '#fff'; ctx.fillRect(px+3, py+10, 10, 4);
+      ctx.fillStyle = '#00a1e0'; ctx.fillRect(px+4, py+11, 2, 1); ctx.fillRect(px+8, py+11, 2, 1);
+      ctx.fillRect(px+4, py+12, 5, 1);
+      break;
+    }
+    case T.STAND_LEGO: {
+      // Colourful brick stack display
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px, py, TILE, TILE);
+      // Big 2x4 brick (red) - main display
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+1, py+8, 14, 7);
+      ctx.fillStyle = '#c41f00'; ctx.fillRect(px+1, py+13, 14, 2); // shadow
+      // Brick studs on top
+      ctx.fillStyle = '#ff5522';
+      ctx.fillRect(px+2, py+6, 3, 3); ctx.fillRect(px+6, py+6, 3, 3);
+      ctx.fillRect(px+10, py+6, 3, 3);
+      ctx.fillStyle = '#ff6633';
+      ctx.fillRect(px+3, py+7, 1, 1); ctx.fillRect(px+7, py+7, 1, 1); ctx.fillRect(px+11, py+7, 1, 1);
+      // Small bricks scattered above
+      ctx.fillStyle = '#ffcc00'; ctx.fillRect(px+1, py+4, 5, 3);
+      ctx.fillStyle = '#c49900'; ctx.fillRect(px+1, py+6, 5, 1);
+      ctx.fillStyle = '#3a7bbd'; ctx.fillRect(px+8, py+3, 5, 4);
+      ctx.fillStyle = '#2a5b9d'; ctx.fillRect(px+8, py+6, 5, 1);
+      // Stud on small bricks
+      ctx.fillStyle = '#ffee44'; ctx.fillRect(px+2, py+3, 1, 1); ctx.fillRect(px+4, py+3, 1, 1);
+      ctx.fillStyle = '#5599ff'; ctx.fillRect(px+9, py+2, 1, 1); ctx.fillRect(px+11, py+2, 1, 1);
+      break;
+    }
+    case T.STAND_LENOVO: {
+      // Black/red laptop display stand
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#ed1c24'; ctx.fillRect(px, py, TILE, 2); // red top stripe
+      ctx.fillStyle = '#2a2a2a'; ctx.fillRect(px+1, py+11, 14, 4); // counter
+      // Open laptop
+      ctx.fillStyle = '#333'; // screen lid
+      ctx.fillRect(px+2, py+3, 12, 8);
+      ctx.fillStyle = '#000'; ctx.fillRect(px+3, py+4, 10, 6); // screen bezel
+      ctx.fillStyle = '#3a7bbd'; ctx.fillRect(px+3, py+4, 10, 6); // screen glow blue
+      ctx.fillStyle = '#fff'; ctx.fillRect(px+5, py+5, 3, 2); ctx.fillRect(px+9, py+7, 2, 1); // content
+      // Keyboard base
+      ctx.fillStyle = '#444'; ctx.fillRect(px+2, py+11, 12, 3);
+      ctx.fillStyle = '#555';
+      ctx.fillRect(px+3, py+12, 2, 1); ctx.fillRect(px+6, py+12, 2, 1); ctx.fillRect(px+9, py+12, 2, 1);
+      // Lenovo red dot
+      ctx.fillStyle = '#ed1c24'; ctx.fillRect(px+7, py+7, 2, 1);
+      break;
+    }
+    case T.STAND_MONSTER: {
+      // Black stand with giant glowing green claw can
+      ctx.fillStyle = '#0a0a0a'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px+1, py+11, 14, 4);
+      // Can
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px+5, py+1, 6, 10);
+      ctx.fillStyle = '#2a2a2a'; ctx.fillRect(px+5, py+1, 1, 10); // can shade
+      // Monster M claw (green)
+      ctx.fillStyle = '#6baf3c';
+      ctx.fillRect(px+6, py+2, 1, 6); // left line
+      ctx.fillRect(px+9, py+2, 1, 6); // right line
+      ctx.fillRect(px+7, py+4, 2, 2); // middle
+      ctx.fillRect(px+6, py+7, 4, 1); // base
+      // Can top/bottom
+      ctx.fillStyle = '#888'; ctx.fillRect(px+5, py+1, 6, 1); ctx.fillRect(px+5, py+10, 6, 1);
+      // Glow on counter
+      ctx.fillStyle = '#2a5a10'; ctx.fillRect(px+1, py+11, 14, 1);
+      ctx.fillStyle = '#6baf3c'; ctx.fillRect(px+3, py+12, 10, 1);
+      break;
+    }
+    case T.STAND_MASTERCARD: {
+      // Stand with two overlapping circles logo
+      ctx.fillStyle = '#f5f0ea'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#ddd'; ctx.fillRect(px+1, py+11, 14, 4); // counter
+      // Red circle (left)
+      ctx.fillStyle = '#eb001b';
+      ctx.fillRect(px+2, py+3, 7, 7);
+      ctx.fillRect(px+1, py+5, 9, 3);
+      ctx.fillRect(px+3, py+2, 5, 9);
+      // Orange circle (right, overlapping)
+      ctx.fillStyle = '#f79e1b';
+      ctx.fillRect(px+7, py+3, 7, 7);
+      ctx.fillRect(px+6, py+5, 9, 3);
+      ctx.fillRect(px+8, py+2, 5, 9);
+      // Overlap (orange blend)
+      ctx.fillStyle = '#ff5f00';
+      ctx.fillRect(px+7, py+4, 3, 6);
+      ctx.fillRect(px+6, py+5, 5, 4);
+      // Counter stripe
+      ctx.fillStyle = '#eb001b'; ctx.fillRect(px+1, py+11, 7, 1);
+      ctx.fillStyle = '#f79e1b'; ctx.fillRect(px+8, py+11, 7, 1);
+      break;
+    }
+    case T.STAND_TAGHEUER: {
+      // GIANT WATCH FACE — the signature Tag Heuer red + gold display
+      ctx.fillStyle = '#0a0a0a'; ctx.fillRect(px, py, TILE, TILE);
+      // Watch outer bezel (red)
+      ctx.fillStyle = '#c41f3e'; ctx.fillRect(px+1, py+1, 14, 14);
+      // Rounded bevel
+      ctx.fillStyle = '#8b1528'; ctx.fillRect(px+1, py+1, 1, 1); ctx.fillRect(px+14, py+1, 1, 1);
+      ctx.fillRect(px+1, py+14, 1, 1); ctx.fillRect(px+14, py+14, 1, 1);
+      // Gold inner ring
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+2, py+2, 12, 12);
+      // White dial face
+      ctx.fillStyle = '#fff'; ctx.fillRect(px+3, py+3, 10, 10);
+      // Minute markers (12 positions approximated)
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(px+7, py+3, 2, 1); // 12
+      ctx.fillRect(px+12, py+7, 1, 2); // 3
+      ctx.fillRect(px+7, py+12, 2, 1); // 6
+      ctx.fillRect(px+3, py+7, 1, 2);  // 9
+      // Hour markers (thicker)
+      ctx.fillRect(px+10, py+4, 1, 1); // 2
+      ctx.fillRect(px+11, py+10, 1, 1); // 5
+      ctx.fillRect(px+4, py+11, 1, 1); // 7
+      ctx.fillRect(px+4, py+4, 1, 1);   // 11
+      // Clock hands (stopped at 10:10)
+      ctx.fillStyle = '#c41f3e';
+      ctx.fillRect(px+8, py+4, 1, 4); // hour hand (pointing ~10)
+      ctx.fillRect(px+5, py+5, 3, 1);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(px+8, py+4, 1, 5); // minute hand (pointing ~2)
+      ctx.fillRect(px+9, py+6, 3, 1);
+      // Centre dot
+      ctx.fillStyle = '#c41f3e'; ctx.fillRect(px+7, py+7, 2, 2);
+      // Lugs (strap attachment)
+      ctx.fillStyle = '#888'; ctx.fillRect(px+6, py+14, 4, 2);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+6, py+13, 4, 1);
+      break;
+    }
+    case T.STAND_SHELL: {
+      // Yellow/red Shell stand with scallop logo
+      ctx.fillStyle = '#ffcc00'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#ed1c24'; ctx.fillRect(px, py+10, TILE, 6); // red lower
+      ctx.fillStyle = '#c49900'; ctx.fillRect(px, py+9, TILE, 1); // divider
+      // Shell scallop logo (yellow on red background circle)
+      ctx.fillStyle = '#ed1c24'; ctx.fillRect(px+3, py+2, 10, 8);
+      ctx.fillRect(px+2, py+3, 12, 6);
+      ctx.fillStyle = '#ffcc00';
+      // Scallop rays (7 rays)
+      ctx.fillRect(px+7, py+2, 2, 7);   // centre ray
+      ctx.fillRect(px+5, py+3, 6, 5);
+      ctx.fillRect(px+4, py+4, 8, 4);
+      ctx.fillRect(px+3, py+5, 2, 2);   // left ray
+      ctx.fillRect(px+11, py+5, 2, 2);  // right ray
+      ctx.fillStyle = '#ed1c24';
+      ctx.fillRect(px+7, py+4, 2, 3);   // scallop centre cutout
+      // V-Power text area
+      ctx.fillStyle = '#fff'; ctx.fillRect(px+2, py+11, 12, 3);
+      ctx.fillStyle = '#ed1c24'; ctx.fillRect(px+3, py+12, 2, 1); ctx.fillRect(px+7, py+12, 4, 1);
+      break;
+    }
+    case T.STAND_MOET: {
+      // Champagne bottles + gold bubbles stand
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#2a2010'; ctx.fillRect(px+1, py+11, 14, 4); // counter
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+1, py+11, 14, 1); // gold trim
+      // Left bottle (dark glass)
+      ctx.fillStyle = '#1a3010'; ctx.fillRect(px+2, py+2, 4, 9);
+      ctx.fillStyle = '#0a2008'; ctx.fillRect(px+2, py+2, 1, 9);
+      ctx.fillStyle = '#2a4a20'; ctx.fillRect(px+3, py+3, 1, 6);
+      // Bottle neck + foil
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+3, py+1, 2, 2);
+      // Label
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+2, py+5, 4, 3);
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px+3, py+6, 2, 1);
+      // Right bottle
+      ctx.fillStyle = '#1a3010'; ctx.fillRect(px+8, py+1, 4, 10);
+      ctx.fillStyle = '#0a2008'; ctx.fillRect(px+8, py+1, 1, 10);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+9, py, 2, 2);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+8, py+4, 4, 3);
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px+9, py+5, 2, 1);
+      // Bubbles (animated)
+      const bub = Math.floor(gameTime / 400) % 3;
+      ctx.fillStyle = '#f5d06e';
+      ctx.fillRect(px+6, py+3+bub, 1, 1);
+      ctx.fillRect(px+13, py+5+bub, 1, 1);
+      ctx.fillRect(px+5, py+7+bub, 1, 1);
+      break;
+    }
+    case T.STAND_VISITVIC: {
+      // Green Australian gum tree pavilion
+      ctx.fillStyle = '#4a7c2f'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#6baf3c'; ctx.fillRect(px+1, py+9, 14, 6); // counter/base
+      ctx.fillStyle = '#2d5016'; ctx.fillRect(px+1, py+9, 14, 1); // top edge
+      // Gum tree trunk
+      ctx.fillStyle = '#a89078'; ctx.fillRect(px+7, py+5, 2, 5);
+      // Foliage blob (eucalyptus blue-green)
+      ctx.fillStyle = '#4a7c6f';
+      ctx.fillRect(px+4, py+1, 8, 5);
+      ctx.fillRect(px+3, py+2, 10, 4);
+      ctx.fillStyle = '#6baf8f';
+      ctx.fillRect(px+5, py+2, 2, 2); ctx.fillRect(px+9, py+3, 2, 2);
+      // Pink wattle flowers
+      ctx.fillStyle = '#ffaabb';
+      ctx.fillRect(px+4, py+3, 1, 1); ctx.fillRect(px+11, py+2, 1, 1);
+      // Vic state outline (rough approximation — yellow)
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+2, py+10, 12, 3);
+      ctx.fillStyle = '#4a7c2f'; ctx.fillRect(px+3, py+11, 1, 1); ctx.fillRect(px+10, py+11, 1, 1);
+      break;
+    }
+    case T.STAND_VISITSAUDI: {
+      // Sand-coloured pavilion with Arabic arch and palm
+      ctx.fillStyle = '#e8a84c'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#c4842a'; ctx.fillRect(px+1, py+10, 14, 5); // pavilion wall
+      ctx.fillStyle = '#8b5e1a'; ctx.fillRect(px+1, py+14, 14, 1); // base
+      // Arabic arch opening
+      ctx.fillStyle = '#006c35'; // Saudi green arch
+      ctx.fillRect(px+4, py+10, 8, 1); // arch top
+      ctx.fillRect(px+3, py+10, 2, 4); ctx.fillRect(px+11, py+10, 2, 4); // pillars
+      ctx.fillStyle = '#1a3a0a'; ctx.fillRect(px+5, py+11, 6, 3); // arch inside
+      // Palm tree
+      ctx.fillStyle = '#8b5e1a'; ctx.fillRect(px+7, py+3, 2, 7); // trunk
+      ctx.fillStyle = '#2d8020';
+      ctx.fillRect(px+4, py+2, 8, 2); // palm fronds
+      ctx.fillRect(px+5, py+3, 2, 3); ctx.fillRect(px+9, py+3, 2, 3);
+      ctx.fillRect(px+3, py+3, 2, 2); ctx.fillRect(px+11, py+3, 2, 2);
+      // Saudi flag green
+      ctx.fillStyle = '#006c35'; ctx.fillRect(px+1, py+1, 14, 1);
+      break;
+    }
+    case T.STAND_NETAPP: {
+      // Blue server rack display
+      ctx.fillStyle = '#1a1a2a'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#0067c5'; ctx.fillRect(px, py, TILE, 2); // blue top bar
+      ctx.fillStyle = '#222233'; ctx.fillRect(px+1, py+11, 14, 4); // counter
+      // Server rack (3U rack representation)
+      ctx.fillStyle = '#333344'; ctx.fillRect(px+2, py+3, 12, 8);
+      ctx.fillStyle = '#1a1a2a'; ctx.fillRect(px+2, py+3, 1, 8); // rack edge
+      // Server units (3 rows)
+      ctx.fillStyle = '#2a2a3a';
+      ctx.fillRect(px+3, py+4, 10, 2); ctx.fillRect(px+3, py+7, 10, 2);
+      // LEDs
+      ctx.fillStyle = '#0067c5'; ctx.fillRect(px+12, py+4, 1, 1);
+      ctx.fillStyle = '#6baf3c'; ctx.fillRect(px+12, py+5, 1, 1);
+      ctx.fillStyle = '#6baf3c'; ctx.fillRect(px+12, py+7, 1, 1);
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(px+12, py+8, 1, 1);
+      // Data flow bars
+      ctx.fillStyle = '#0067c5';
+      ctx.fillRect(px+3, py+5, 4+((Math.floor(gameTime/200)%4)), 1);
+      ctx.fillRect(px+3, py+8, 6, 1);
+      // NetApp logo area
+      ctx.fillStyle = '#0067c5'; ctx.fillRect(px+2, py+12, 12, 2);
+      ctx.fillStyle = '#fff'; ctx.fillRect(px+4, py+12, 2, 1); ctx.fillRect(px+8, py+12, 2, 1);
+      break;
+    }
+    case T.STAND_CRYPTO: {
+      // Black/gold crypto coin display
+      ctx.fillStyle = '#0a0a10'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#1a1a20'; ctx.fillRect(px+1, py+11, 14, 4); // counter
+      // Big coin
+      const coinSpin = Math.floor(gameTime / 300) % 2;
+      ctx.fillStyle = '#f5d06e'; // gold
+      if (coinSpin === 0) {
+        ctx.fillRect(px+4, py+2, 8, 9);
+        ctx.fillRect(px+3, py+3, 10, 7);
+        ctx.fillStyle = '#c4a030';
+        ctx.fillRect(px+4, py+2, 1, 9); // depth shadow
+      } else {
+        // edge-on (thin)
+        ctx.fillRect(px+7, py+2, 2, 9);
+      }
+      // C symbol on coin (crypto.com)
+      if (coinSpin === 0) {
+        ctx.fillStyle = '#1a1a10';
+        ctx.fillRect(px+6, py+4, 5, 1); // top of C
+        ctx.fillRect(px+5, py+5, 2, 3); // left bar
+        ctx.fillRect(px+6, py+8, 5, 1); // bottom of C
+      }
+      // Glow
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(px+2, py+12, 12, 1);
+      ctx.fillStyle = '#c4a030'; ctx.fillRect(px+3, py+13, 10, 1);
+      break;
+    }
+    default:
+      ctx.fillStyle = '#4a7c2f'; ctx.fillRect(px, py, TILE, TILE);
+  }
+}
+
+function drawTent(px, py, main, shadow) {
+  ctx.fillStyle = '#4a7c2f'; ctx.fillRect(px, py, TILE, TILE);
+  ctx.fillStyle = main;
+  ctx.fillRect(px+1, py+5, 14, 10);
+  ctx.fillStyle = shadow;
+  ctx.fillRect(px+1, py+13, 14, 2);
+  ctx.fillRect(px+1, py+5, 14, 1);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(px+4, py+5, 2, 10); ctx.fillRect(px+10, py+5, 2, 10);
+  // Peak
+  ctx.fillStyle = main; ctx.beginPath();
+  ctx.moveTo(px+8, py+1); ctx.lineTo(px+1, py+6); ctx.lineTo(px+15, py+6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = shadow;
+  ctx.fillRect(px+7, py, 1, 2);
+  ctx.fillStyle = '#ff3300'; ctx.fillRect(px+8, py, 2, 1);
+}
+
+// ============================================================
+// --- CHARACTER SPRITES (detailed 16x24 pixel art) ---
+// ============================================================
+// Characters are 16 wide, drawn over 24 vertical pixels, occupying 1 tile but visually taller.
+// We render them centred on their tile, offset up.
+
+function drawPlayerSprite(px, py, dir, frame) {
+  // px, py = top-left of tile (16x16). We draw a 16w x 24h character, centred, extending up by 8.
+  const ox = px;
+  const oy = py - 8;
+
+  // Bobbing offset
+  const bob = (frame === 1) ? 1 : (frame === 2 ? -1 : 0);
+  const legA = frame === 1 ? 1 : 0;
+  const legB = frame === 2 ? 1 : 0;
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillRect(ox+3, oy+23, 10, 2);
+
+  // Legs (Aussie green racing pants)
+  ctx.fillStyle = '#1a3a10';
+  ctx.fillRect(ox+5, oy+17+legA, 2, 5);
+  ctx.fillRect(ox+9, oy+17+legB, 2, 5);
+  // Boots
+  ctx.fillStyle = '#000';
+  ctx.fillRect(ox+5, oy+21+legA, 2, 2);
+  ctx.fillRect(ox+9, oy+21+legB, 2, 2);
+
+  // Torso (green racing jacket)
+  ctx.fillStyle = '#2d5016';
+  ctx.fillRect(ox+4, oy+10+bob, 8, 8);
+  // Gold Aussie stripe
+  ctx.fillStyle = '#f5d06e';
+  ctx.fillRect(ox+4, oy+13+bob, 8, 1);
+  // Collar
+  ctx.fillStyle = '#1a3a10';
+  ctx.fillRect(ox+5, oy+10+bob, 6, 1);
+  // Chest logo
+  ctx.fillStyle = '#ff3300';
+  ctx.fillRect(ox+9, oy+11+bob, 2, 1);
+
+  // Arms
+  ctx.fillStyle = '#2d5016';
+  if (dir === 'left' || dir === 'right') {
+    ctx.fillRect(ox+3, oy+11+bob, 1, 5);
+    ctx.fillRect(ox+12, oy+11+bob, 1, 5);
+  } else {
+    ctx.fillRect(ox+3, oy+11+bob+legA, 1, 5);
+    ctx.fillRect(ox+12, oy+11+bob+legB, 1, 5);
+  }
+  // Hands
+  ctx.fillStyle = '#e8b98c';
+  if (dir === 'left' || dir === 'right') {
+    ctx.fillRect(ox+3, oy+16+bob, 1, 1);
+    ctx.fillRect(ox+12, oy+16+bob, 1, 1);
+  } else {
+    ctx.fillRect(ox+3, oy+16+bob+legA, 1, 1);
+    ctx.fillRect(ox+12, oy+16+bob+legB, 1, 1);
+  }
+
+  // Head
+  ctx.fillStyle = '#e8b98c';
+  ctx.fillRect(ox+5, oy+3+bob, 6, 6);
+  // Ear shadows
+  ctx.fillStyle = '#c49878';
+  ctx.fillRect(ox+4, oy+5+bob, 1, 2);
+  ctx.fillRect(ox+11, oy+5+bob, 1, 2);
+
+  // Hair (short brown)
+  ctx.fillStyle = '#4a3020';
+  ctx.fillRect(ox+5, oy+2+bob, 6, 2);
+  ctx.fillRect(ox+4, oy+3+bob, 1, 1);
+  ctx.fillRect(ox+11, oy+3+bob, 1, 1);
+
+  // Face
+  ctx.fillStyle = '#1a1a1a';
+  if (dir === 'down') {
+    ctx.fillRect(ox+6, oy+5+bob, 1, 1); ctx.fillRect(ox+9, oy+5+bob, 1, 1);
+    ctx.fillRect(ox+7, oy+7+bob, 2, 1);
+  } else if (dir === 'up') {
+    // just hair from behind
+    ctx.fillStyle = '#3a2010';
+    ctx.fillRect(ox+5, oy+4+bob, 6, 3);
+  } else if (dir === 'left') {
+    ctx.fillRect(ox+6, oy+5+bob, 1, 1);
+    ctx.fillRect(ox+5, oy+7+bob, 2, 1);
+  } else {
+    ctx.fillRect(ox+9, oy+5+bob, 1, 1);
+    ctx.fillRect(ox+9, oy+7+bob, 2, 1);
+  }
+}
+
+// ============================================================
+// --- DETAILED NPC/CELEBRITY SPRITE RENDERER ---
+// ============================================================
+// Each NPC has a sprite definition. We render with 16x24 canvas art based on a palette config.
+
+function drawGenericBody(ox, oy, cfg, frame, dir) {
+  const bob = (frame === 1) ? 1 : (frame === 2 ? -1 : 0);
+  const legA = frame === 1 ? 1 : 0;
+  const legB = frame === 2 ? 1 : 0;
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillRect(ox+3, oy+23, 10, 2);
+
+  // Legs
+  ctx.fillStyle = cfg.pants || '#1a1a1a';
+  ctx.fillRect(ox+5, oy+17+legA, 2, 5);
+  ctx.fillRect(ox+9, oy+17+legB, 2, 5);
+  // Boots
+  ctx.fillStyle = cfg.boots || '#000';
+  ctx.fillRect(ox+5, oy+21+legA, 2, 2);
+  ctx.fillRect(ox+9, oy+21+legB, 2, 2);
+
+  // Torso
+  ctx.fillStyle = cfg.body || '#666';
+  ctx.fillRect(ox+4, oy+10+bob, 8, 8);
+  // Body shadow
+  ctx.fillStyle = cfg.bodyDark || shadeColor(cfg.body || '#666', -30);
+  ctx.fillRect(ox+4, oy+17+bob, 8, 1);
+
+  // Accent stripe/logo
+  if (cfg.accent) {
+    ctx.fillStyle = cfg.accent;
+    ctx.fillRect(ox+4, oy+13+bob, 8, 1);
+  }
+  if (cfg.logo) {
+    ctx.fillStyle = cfg.logo;
+    ctx.fillRect(ox+9, oy+11+bob, 2, 1);
+  }
+
+  // Arms
+  ctx.fillStyle = cfg.body || '#666';
+  if (dir === 'left' || dir === 'right') {
+    ctx.fillRect(ox+3, oy+11+bob, 1, 5);
+    ctx.fillRect(ox+12, oy+11+bob, 1, 5);
+  } else {
+    ctx.fillRect(ox+3, oy+11+bob+legA, 1, 5);
+    ctx.fillRect(ox+12, oy+11+bob+legB, 1, 5);
+  }
+  // Hands
+  ctx.fillStyle = cfg.skin || '#e8b98c';
+  if (dir === 'left' || dir === 'right') {
+    ctx.fillRect(ox+3, oy+16+bob, 1, 1);
+    ctx.fillRect(ox+12, oy+16+bob, 1, 1);
+  } else {
+    ctx.fillRect(ox+3, oy+16+bob+legA, 1, 1);
+    ctx.fillRect(ox+12, oy+16+bob+legB, 1, 1);
+  }
+  return { bob };
+}
+
+function shadeColor(hex, percent) {
+  if (!hex || hex[0] !== '#') return '#000';
+  let r = parseInt(hex.slice(1,3),16);
+  let g = parseInt(hex.slice(3,5),16);
+  let b = parseInt(hex.slice(5,7),16);
+  const a = percent / 100;
+  r = Math.max(0, Math.min(255, r + Math.round(255 * a)));
+  g = Math.max(0, Math.min(255, g + Math.round(255 * a)));
+  b = Math.max(0, Math.min(255, b + Math.round(255 * a)));
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+function drawNPC(npc, px, py, frame) {
+  const ox = px;
+  const oy = py - 8;
+  const cfg = NPC_SPRITES[npc.sprite] || {};
+  const dir = npc.dir || 'down';
+  const { bob } = drawGenericBody(ox, oy, cfg, frame, dir);
+
+  // Head — either helmet (drivers) or face (exhibitors)
+  if (cfg.helmet) {
+    drawHelmet(ox, oy + bob, cfg, dir);
+  } else {
+    drawFace(ox, oy + bob, cfg, dir);
+  }
+
+  // Props
+  if (cfg.prop) drawProp(ox, oy + bob, cfg.prop, cfg);
+
+  // Name tag for exhibitor NPCs
+  if (npc.type === 'exhibitor' && cfg.nameTag) {
+    ctx.fillStyle = '#f5d06e';
+    ctx.fillRect(ox+5, oy+11+bob, 6, 1);
+  }
+}
+
+function drawFace(ox, oy, cfg, dir) {
+  const skin = cfg.skin || '#e8b98c';
+  const skinDark = shadeColor(skin, -15);
+
+  // Head
+  ctx.fillStyle = skin;
+  ctx.fillRect(ox+5, oy+3, 6, 6);
+  // Cheek shadows
+  ctx.fillStyle = skinDark;
+  ctx.fillRect(ox+4, oy+5, 1, 2);
+  ctx.fillRect(ox+11, oy+5, 1, 2);
+
+  // Hair
+  if (cfg.hair) {
+    ctx.fillStyle = cfg.hair;
+    // base hair cap
+    ctx.fillRect(ox+5, oy+2, 6, 2);
+    ctx.fillRect(ox+4, oy+3, 1, 1);
+    ctx.fillRect(ox+11, oy+3, 1, 1);
+    // Hair style variants
+    if (cfg.hairStyle === 'long') {
+      ctx.fillRect(ox+4, oy+3, 1, 4);
+      ctx.fillRect(ox+11, oy+3, 1, 4);
+    } else if (cfg.hairStyle === 'curly') {
+      ctx.fillRect(ox+4, oy+2, 1, 2);
+      ctx.fillRect(ox+11, oy+2, 1, 2);
+    } else if (cfg.hairStyle === 'bald') {
+      // no hair
+      ctx.fillStyle = skin;
+      ctx.fillRect(ox+5, oy+2, 6, 2);
+    } else if (cfg.hairStyle === 'mohawk') {
+      ctx.fillStyle = cfg.hair;
+      ctx.fillRect(ox+7, oy+1, 2, 2);
+    }
+  }
+
+  // Hat (for Aussie cork hat wearers etc.)
+  if (cfg.hat) {
+    ctx.fillStyle = cfg.hat;
+    ctx.fillRect(ox+4, oy+1, 8, 2);
+    ctx.fillRect(ox+5, oy, 6, 1);
+  }
+
+  // Glasses/sunglasses
+  if (cfg.glasses) {
+    ctx.fillStyle = cfg.glasses;
+    ctx.fillRect(ox+6, oy+5, 4, 1);
+  }
+
+  // Eyes + mouth
+  ctx.fillStyle = '#1a1a1a';
+  if (dir === 'down') {
+    if (!cfg.glasses) {
+      ctx.fillRect(ox+6, oy+5, 1, 1);
+      ctx.fillRect(ox+9, oy+5, 1, 1);
+    }
+    ctx.fillRect(ox+7, oy+7, 2, 1);
+  } else if (dir === 'up') {
+    ctx.fillStyle = cfg.hair ? shadeColor(cfg.hair, -15) : skinDark;
+    ctx.fillRect(ox+5, oy+4, 6, 2);
+  } else if (dir === 'left') {
+    if (!cfg.glasses) ctx.fillRect(ox+6, oy+5, 1, 1);
+    ctx.fillRect(ox+6, oy+7, 2, 1);
+  } else {
+    if (!cfg.glasses) ctx.fillRect(ox+9, oy+5, 1, 1);
+    ctx.fillRect(ox+8, oy+7, 2, 1);
+  }
+
+  // Beard/moustache
+  if (cfg.facial === 'moustache') {
+    ctx.fillStyle = cfg.hair || '#4a3020';
+    ctx.fillRect(ox+6, oy+7, 4, 1);
+    ctx.fillRect(ox+5, oy+7, 1, 1);
+    ctx.fillRect(ox+10, oy+7, 1, 1);
+  } else if (cfg.facial === 'beard') {
+    ctx.fillStyle = cfg.hair || '#4a3020';
+    ctx.fillRect(ox+5, oy+7, 6, 2);
+    ctx.fillRect(ox+6, oy+9, 4, 1);
+  }
+}
+
+function drawHelmet(ox, oy, cfg, dir) {
+  const skin = cfg.skin || '#e8b98c';
+  // Head underneath (neck area)
+  ctx.fillStyle = skin;
+  ctx.fillRect(ox+6, oy+8, 4, 2);
+
+  // Helmet base shape (rounded-rect)
+  ctx.fillStyle = cfg.helmet;
+  ctx.fillRect(ox+4, oy+2, 8, 7);
+  ctx.fillRect(ox+5, oy+1, 6, 1);
+  // Helmet bottom curve
+  ctx.fillRect(ox+5, oy+9, 6, 1);
+
+  // Helmet top stripe
+  if (cfg.helmetStripe) {
+    ctx.fillStyle = cfg.helmetStripe;
+    ctx.fillRect(ox+4, oy+3, 8, 1);
+  }
+  // Secondary stripe
+  if (cfg.helmetStripe2) {
+    ctx.fillStyle = cfg.helmetStripe2;
+    ctx.fillRect(ox+4, oy+6, 8, 1);
+  }
+  // Crest/dot
+  if (cfg.helmetCrest) {
+    ctx.fillStyle = cfg.helmetCrest;
+    ctx.fillRect(ox+7, oy+1, 2, 1);
+  }
+
+  // Visor
+  ctx.fillStyle = cfg.visor || '#1a1a1a';
+  if (dir === 'down') {
+    ctx.fillRect(ox+5, oy+4, 6, 2);
+    // visor highlight
+    ctx.fillStyle = shadeColor(cfg.visor || '#1a1a1a', 40);
+    ctx.fillRect(ox+5, oy+4, 2, 1);
+  } else if (dir === 'up') {
+    // no visor visible from behind
+    ctx.fillStyle = shadeColor(cfg.helmet, -20);
+    ctx.fillRect(ox+4, oy+4, 8, 3);
+  } else if (dir === 'left') {
+    ctx.fillRect(ox+4, oy+4, 4, 2);
+    ctx.fillStyle = shadeColor(cfg.visor || '#1a1a1a', 40);
+    ctx.fillRect(ox+4, oy+4, 1, 1);
+  } else {
+    ctx.fillRect(ox+8, oy+4, 4, 2);
+    ctx.fillStyle = shadeColor(cfg.visor || '#1a1a1a', 40);
+    ctx.fillRect(ox+11, oy+4, 1, 1);
+  }
+
+  // Small detail (logo on front)
+  if (cfg.helmetLogo && dir === 'down') {
+    ctx.fillStyle = cfg.helmetLogo;
+    ctx.fillRect(ox+7, oy+7, 2, 1);
+  }
+}
+
+function drawProp(ox, oy, prop, cfg) {
+  switch (prop) {
+    case 'watch':
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(ox+1, oy+14, 3, 2);
+      ctx.fillStyle = '#fff'; ctx.fillRect(ox+2, oy+15, 1, 1);
+      break;
+    case 'tyre':
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(ox+12, oy+13, 4, 4);
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(ox+13, oy+14, 2, 2);
+      break;
+    case 'laptop':
+      ctx.fillStyle = '#888'; ctx.fillRect(ox+1, oy+14, 3, 2);
+      ctx.fillStyle = '#3a7bbd'; ctx.fillRect(ox+1, oy+14, 3, 1);
+      break;
+    case 'bottle':
+      ctx.fillStyle = cfg.propColor || '#6baf3c';
+      ctx.fillRect(ox+1, oy+12, 2, 5);
+      ctx.fillStyle = '#fff'; ctx.fillRect(ox+1, oy+14, 2, 1);
+      break;
+    case 'clipboard':
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(ox+13, oy+13, 3, 4);
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(ox+14, oy+14, 1, 1); ctx.fillRect(ox+14, oy+16, 1, 1);
+      break;
+    case 'stopwatch':
+      ctx.fillStyle = '#c0c0c0'; ctx.fillRect(ox+1, oy+14, 3, 3);
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(ox+2, oy+15, 1, 1);
+      break;
+    case 'can':
+      ctx.fillStyle = '#6baf3c'; ctx.fillRect(ox+1, oy+13, 2, 4);
+      ctx.fillStyle = '#000'; ctx.fillRect(ox+1, oy+14, 2, 1);
+      break;
+    case 'trophy':
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(ox+13, oy+12, 3, 3); ctx.fillRect(ox+14, oy+15, 1, 2);
+      break;
+    case 'brick':
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(ox+13, oy+14, 3, 2);
+      ctx.fillStyle = '#c41f00'; ctx.fillRect(ox+13, oy+14, 1, 1); ctx.fillRect(ox+15, oy+14, 1, 1);
+      break;
+    case 'card':
+      ctx.fillStyle = '#f5d06e'; ctx.fillRect(ox+1, oy+14, 3, 2);
+      ctx.fillStyle = '#ff3300'; ctx.fillRect(ox+2, oy+15, 1, 1);
+      break;
+    case 'microphone':
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(ox+1, oy+13, 1, 4);
+      ctx.fillStyle = '#888'; ctx.fillRect(ox, oy+12, 3, 2);
+      break;
+  }
+}
+
+// ============================================================
+// --- SPRITE PALETTE DEFINITIONS ---
+// ============================================================
+// Each celebrity is designed to reflect their known visual identity:
+//   - helmet colour + stripe pattern (iconic)
+//   - national colour scheme
+//   - skin tone
+//   - hair style for non-helmet views
+
+const NPC_SPRITES = {
+  // ===== EXHIBITORS =====
+  rolex:     { body: '#1a3a1a', bodyDark: '#0f2a0f', pants: '#1a1a1a', hair: '#2a2a2a', skin: '#e8b98c', accent: '#f5d06e', logo: '#f5d06e', prop: 'watch', nameTag: true },
+  dhl:       { body: '#f5d06e', bodyDark: '#c4a84a', pants: '#ff3300', hair: '#4a3020', skin: '#e8b98c', accent: '#ff3300', logo: '#ed1c24', nameTag: true },
+  pirelli:   { body: '#1a1a1a', bodyDark: '#000', pants: '#2c2c2c', hair: '#2a2a2a', skin: '#e8b98c', accent: '#f5d06e', logo: '#ff3300', prop: 'tyre', nameTag: true },
+  aws:       { body: '#ff9900', bodyDark: '#c46c00', pants: '#232f3e', hair: '#2a2a2a', skin: '#d4a580', accent: '#fff', logo: '#232f3e', prop: 'laptop', glasses: '#1a1a1a', nameTag: true },
+  aramco:    { body: '#00a651', bodyDark: '#00702f', pants: '#003a1f', hair: '#1a1a1a', skin: '#c4a080', accent: '#fff', logo: '#f5d06e', facial: 'beard', nameTag: true },
+  heineken:  { body: '#6baf3c', bodyDark: '#4a7c2f', pants: '#2d5016', hair: '#c4842a', skin: '#e8b98c', accent: '#f5d06e', logo: '#fff', prop: 'bottle', propColor: '#2d5016', hairStyle: 'curly', nameTag: true },
+  singapore: { body: '#3a7bbd', bodyDark: '#2a5b9d', pants: '#1a4a7b', hair: '#1a1a1a', skin: '#e8c8a0', accent: '#f5d06e', logo: '#ff3300', hairStyle: 'long', nameTag: true },
+  salesforce:{ body: '#00a1e0', bodyDark: '#0080b0', pants: '#032e61', hair: '#4a3020', skin: '#e8b98c', accent: '#fff', logo: '#fff', prop: 'laptop', glasses: '#1a1a1a', nameTag: true },
+  lego:      { body: '#ffcc00', bodyDark: '#c49900', pants: '#ff3300', hair: '#c4842a', skin: '#e8b98c', accent: '#000', logo: '#000', prop: 'brick', nameTag: true },
+  lenovo:    { body: '#ed1c24', bodyDark: '#a01018', pants: '#1a1a1a', hair: '#1a1a1a', skin: '#e8b98c', accent: '#fff', logo: '#fff', prop: 'laptop', glasses: '#1a1a1a', nameTag: true },
+  monster:   { body: '#1a1a1a', bodyDark: '#000', pants: '#2d5016', hair: '#6baf3c', skin: '#e8b98c', accent: '#6baf3c', logo: '#6baf3c', prop: 'can', hairStyle: 'mohawk', nameTag: true },
+  mastercard:{ body: '#ff5f00', bodyDark: '#c44a00', pants: '#eb001b', hair: '#2a2a2a', skin: '#e8b98c', accent: '#f5d06e', logo: '#f5d06e', prop: 'card', nameTag: true },
+  tagheuer:  { body: '#c41f3e', bodyDark: '#8b1528', pants: '#1a1a1a', hair: '#2a2a2a', skin: '#e8b98c', accent: '#f5d06e', logo: '#fff', prop: 'stopwatch', nameTag: true },
+  shell:     { body: '#ffcc00', bodyDark: '#c49900', pants: '#ed1c24', hair: '#2a2a2a', skin: '#e8b98c', accent: '#ed1c24', logo: '#ed1c24', hairStyle: 'curly', nameTag: true },
+  moet:      { body: '#1a1a1a', bodyDark: '#000', pants: '#1a1a1a', hair: '#c4842a', skin: '#e8b98c', accent: '#f5d06e', logo: '#f5d06e', prop: 'bottle', propColor: '#1a1a1a', nameTag: true },
+  visitsaudi:{ body: '#006c35', bodyDark: '#003a1a', pants: '#c4842a', hair: '#1a1a1a', skin: '#d8a878', accent: '#f5d06e', logo: '#fff', facial: 'beard', nameTag: true },
+  netapp:    { body: '#0067c5', bodyDark: '#003a8c', pants: '#1a1a1a', hair: '#4a3020', skin: '#e8b98c', accent: '#fff', logo: '#fff', prop: 'laptop', glasses: '#1a1a1a', nameTag: true },
+  crypto:    { body: '#1a1a1a', bodyDark: '#000', pants: '#3a3a3a', hair: '#f5d06e', skin: '#e8b98c', accent: '#f5d06e', logo: '#f5d06e', glasses: '#1a1a1a', nameTag: true },
+  visitvic:  { body: '#8b5e1a', bodyDark: '#5a3d10', pants: '#2d5016', hair: '#c4842a', skin: '#e8b98c', accent: '#ff3300', logo: '#ff3300', prop: 'clipboard', hat: '#c4842a', nameTag: true },
+
+  // ===== CELEBRITIES — each designed around real helmet + national colours =====
+  // Ayrton Senna: yellow helmet with blue and green stripes (Brazil)
+  senna:     { body: '#ff3300', bodyDark: '#a01000', pants: '#f5d06e', skin: '#d8a878',
+               helmet: '#f5d06e', helmetStripe: '#006c35', helmetStripe2: '#003a8c',
+               helmetCrest: '#003a8c', visor: '#1a1a1a', helmetLogo: '#003a8c', accent: '#006c35' },
+
+  // Michael Schumacher: red helmet with black top + Germany flag stripes (red)
+  schumi:    { body: '#ed1c24', bodyDark: '#a01018', pants: '#ff3300', skin: '#e8b98c',
+               helmet: '#ed1c24', helmetStripe: '#1a1a1a', helmetStripe2: '#f5d06e',
+               helmetCrest: '#fff', visor: '#1a1a1a', helmetLogo: '#fff', accent: '#f5d06e' },
+
+  // Max Verstappen: blue/orange/red helmet (Dutch)
+  verstappen:{ body: '#002776', bodyDark: '#001555', pants: '#1a1a1a', skin: '#e8b98c',
+               helmet: '#ff6200', helmetStripe: '#002776', helmetStripe2: '#ed1c24',
+               helmetCrest: '#fff', visor: '#1a1a1a', helmetLogo: '#fff', accent: '#ff3300' },
+
+  // Lewis Hamilton: yellow/purple helmet + darker skin
+  hamilton:  { body: '#1a1a1a', bodyDark: '#000', pants: '#00d2be', skin: '#8b5e3c',
+               helmet: '#f5d06e', helmetStripe: '#6a329f', helmetStripe2: '#1a1a1a',
+               helmetCrest: '#6a329f', visor: '#1a1a1a', helmetLogo: '#6a329f', accent: '#00d2be' },
+
+  // Niki Lauda: red helmet with signature red Parmalat look
+  lauda:     { body: '#ed1c24', bodyDark: '#a01018', pants: '#ed1c24', skin: '#e8b98c',
+               helmet: '#ed1c24', helmetStripe: '#fff', helmetStripe2: '#ed1c24',
+               helmetCrest: '#fff', visor: '#1a1a1a', helmetLogo: '#fff', accent: '#fff' },
+
+  // Alain Prost: white helmet with blue + red stripes (French flag)
+  prost:     { body: '#ed1c24', bodyDark: '#a01018', pants: '#003a8c', skin: '#e8b98c',
+               helmet: '#fff', helmetStripe: '#003a8c', helmetStripe2: '#ed1c24',
+               helmetCrest: '#ed1c24', visor: '#1a1a1a', helmetLogo: '#003a8c', accent: '#003a8c' },
+
+  // Mika Hakkinen: white helmet with blue Finnish stripe
+  hakkinen:  { body: '#c0c0c0', bodyDark: '#808080', pants: '#e8e8e8', skin: '#e8c8a0',
+               helmet: '#fff', helmetStripe: '#003a8c', helmetStripe2: '#fff',
+               helmetCrest: '#003a8c', visor: '#1a1a1a', helmetLogo: '#003a8c', accent: '#003a8c' },
+
+  // Jenson Button: white/red helmet with Union Jack influence
+  button:    { body: '#c41f3e', bodyDark: '#8b1528', pants: '#1a1a1a', skin: '#e8b98c',
+               helmet: '#fff', helmetStripe: '#c41f3e', helmetStripe2: '#003a8c',
+               helmetCrest: '#c41f3e', visor: '#1a1a1a', helmetLogo: '#c41f3e', accent: '#f5d06e' },
+
+  // Fernando Alonso: blue helmet with Asturian yellow+red stripe
+  alonso:    { body: '#00a651', bodyDark: '#00702f', pants: '#006c35', skin: '#d8a878',
+               helmet: '#003a8c', helmetStripe: '#f5d06e', helmetStripe2: '#ed1c24',
+               helmetCrest: '#f5d06e', visor: '#1a1a1a', helmetLogo: '#f5d06e', accent: '#f5d06e' },
+
+  // Valentino Rossi: yellow 46 helmet
+  rossi:     { body: '#f5d06e', bodyDark: '#c4a84a', pants: '#f5d06e', skin: '#d8a878',
+               helmet: '#f5d06e', helmetStripe: '#1a1a1a', helmetStripe2: '#ed1c24',
+               helmetCrest: '#1a1a1a', visor: '#1a1a1a', helmetLogo: '#1a1a1a', accent: '#1a1a1a' },
+
+  // Jack Brabham: green and gold Aussie
+  brabham:   { body: '#006c35', bodyDark: '#003a1a', pants: '#006c35', skin: '#e8b98c',
+               helmet: '#006c35', helmetStripe: '#f5d06e', helmetStripe2: '#006c35',
+               helmetCrest: '#f5d06e', visor: '#1a1a1a', helmetLogo: '#f5d06e', accent: '#f5d06e' },
+
+  // Daniel Ricciardo: red/yellow honey badger
+  ricciardo: { body: '#f5d06e', bodyDark: '#c4a84a', pants: '#ff3300', skin: '#e8b98c',
+               helmet: '#ff3300', helmetStripe: '#fff', helmetStripe2: '#1a1a1a',
+               helmetCrest: '#f5d06e', visor: '#1a1a1a', helmetLogo: '#f5d06e', accent: '#fff', prop: 'trophy' },
+
+  // Oscar Piastri: papaya/black McLaren
+  piastri:   { body: '#1a1a1a', bodyDark: '#000', pants: '#ff6200', skin: '#e8b98c',
+               helmet: '#ff6200', helmetStripe: '#1a1a1a', helmetStripe2: '#003a8c',
+               helmetCrest: '#003a8c', visor: '#1a1a1a', helmetLogo: '#1a1a1a', accent: '#ff6200' },
+
+  // Charles Leclerc: red Ferrari with Monaco colours
+  leclerc:   { body: '#ed1c24', bodyDark: '#a01018', pants: '#ed1c24', skin: '#e8b98c',
+               helmet: '#ed1c24', helmetStripe: '#fff', helmetStripe2: '#1a1a1a',
+               helmetCrest: '#f5d06e', visor: '#1a1a1a', helmetLogo: '#f5d06e', accent: '#f5d06e' },
+
+  // Kimi Raikkonen: black/white ice-man look
+  raikkonen: { body: '#c41f3e', bodyDark: '#8b1528', pants: '#1a1a1a', skin: '#e8c8a0',
+               helmet: '#1a1a1a', helmetStripe: '#c41f3e', helmetStripe2: '#fff',
+               helmetCrest: '#c41f3e', visor: '#1a1a1a', helmetLogo: '#fff', accent: '#c41f3e' },
+
+  // Nigel Mansell: yellow/blue moustached legend
+  mansell:   { body: '#ed1c24', bodyDark: '#a01018', pants: '#00a0e0', skin: '#e8b98c',
+               helmet: '#f5d06e', helmetStripe: '#1a1a1a', helmetStripe2: '#003a8c',
+               helmetCrest: '#003a8c', visor: '#1a1a1a', helmetLogo: '#1a1a1a', accent: '#1a1a1a' },
+
+  // Jackie Stewart: tartan band white helmet
+  stewart:   { body: '#003a8c', bodyDark: '#001a5a', pants: '#1a1a1a', skin: '#e8b98c',
+               helmet: '#fff', helmetStripe: '#003a8c', helmetStripe2: '#fff',
+               helmetCrest: '#ed1c24', visor: '#1a1a1a', helmetLogo: '#003a8c', accent: '#fff' },
+
+  // Emerson Fittipaldi: yellow Brazilian helmet
+  fittipaldi:{ body: '#006c35', bodyDark: '#003a1a', pants: '#fedd00', skin: '#d8a878',
+               helmet: '#fedd00', helmetStripe: '#006c35', helmetStripe2: '#003a8c',
+               helmetCrest: '#006c35', visor: '#1a1a1a', helmetLogo: '#006c35', accent: '#006c35' },
+
+  // Stirling Moss: classic British green
+  moss:      { body: '#006c35', bodyDark: '#003a1a', pants: '#006c35', skin: '#e8b98c',
+               helmet: '#006c35', helmetStripe: '#fff', helmetStripe2: '#006c35',
+               helmetCrest: '#fff', visor: '#1a1a1a', helmetLogo: '#fff', accent: '#f5d06e' },
+
+  // Mark Webber: dark blue with yellow Aussie accents
+  webber:    { body: '#002776', bodyDark: '#001555', pants: '#002776', skin: '#e8b98c',
+               helmet: '#f5d06e', helmetStripe: '#002776', helmetStripe2: '#ed1c24',
+               helmetCrest: '#002776', visor: '#1a1a1a', helmetLogo: '#002776', accent: '#f5d06e' },
+
+  // Lando Norris: papaya with blue stripe
+  norris:    { body: '#ff6200', bodyDark: '#c44a00', pants: '#1a1a1a', skin: '#e8b98c',
+               helmet: '#ff6200', helmetStripe: '#1a1a1a', helmetStripe2: '#00d2be',
+               helmetCrest: '#fff', visor: '#1a1a1a', helmetLogo: '#fff', accent: '#ff6200' },
+
+  // George Russell
+  russell:   { body: '#00d2be', bodyDark: '#008070', pants: '#1a1a1a', skin: '#e8b98c',
+               helmet: '#003a8c', helmetStripe: '#f5d06e', helmetStripe2: '#ed1c24',
+               helmetCrest: '#fff', visor: '#1a1a1a', helmetLogo: '#f5d06e', accent: '#00d2be' },
+
+  // Sebastian Vettel
+  vettel:    { body: '#003a8c', bodyDark: '#001a5a', pants: '#1a1a1a', skin: '#e8b98c',
+               helmet: '#fff', helmetStripe: '#1a1a1a', helmetStripe2: '#ed1c24',
+               helmetCrest: '#f5d06e', visor: '#1a1a1a', helmetLogo: '#1a1a1a', accent: '#ed1c24' },
+
+  // Damon Hill
+  hill:      { body: '#003a8c', bodyDark: '#001a5a', pants: '#1a1a1a', skin: '#e8b98c',
+               helmet: '#1a1a1a', helmetStripe: '#003a8c', helmetStripe2: '#ed1c24',
+               helmetCrest: '#ed1c24', visor: '#1a1a1a', helmetLogo: '#fff', accent: '#f5d06e' },
+
+  // James Hunt — 70s playboy, less helmet, more shirt
+  hunt:      { body: '#f5d06e', bodyDark: '#c4a84a', pants: '#fff', skin: '#e8b98c',
+               hair: '#d4a574', hairStyle: 'long',
+               accent: '#ed1c24', logo: '#ed1c24' },
+};
+
+// ============================================================
+// --- NPC DATA ---
+// ============================================================
+const NPCS = [
+  // === EXHIBITORS at various locations around the map ===
+  // M-LANE (southwest, near Gate 2)
+  { name: "ROLEX REP", type: "exhibitor", sprite: "rolex",
+    tileX: 42, tileY: 72, wandering: false, lastLine: -1,
+    dialogues: [
+      "Rolex has been F1's Official Timepiece since 2013. Precision is everything.",
+      "Every split second counts. Our Oyster Perpetual survived Mount Everest.",
+      "The Daytona is named after racing. Wear one, race like Lewis.",
+      "Green dial Submariner — they call it 'The Hulk'. Limited stock here, mate.",
+      "Sir Jackie Stewart wore ours. So can you. Step inside the pavilion.",
+      "A Rolex isn't a watch. It's a belief. A crown on your wrist."
+    ]
+  },
+  { name: "DHL AGENT", type: "exhibitor", sprite: "dhl",
+    tileX: 45, tileY: 72, wandering: false, lastLine: -1,
+    dialogues: [
+      "DHL ships 1,400 tonnes of F1 gear to every race. Including kitchen sinks.",
+      "Freight Melbourne to Shanghai in 4 days. Faster than Max on pole.",
+      "Yellow and red — can't miss us. Reason the cars even show up.",
+      "Fastest Lap Award sponsor since 2007. We know speed.",
+      "This entire paddock? Unpacked in 48 hours. You're welcome.",
+      "We're hiring logistics grads. Ask me about the program."
+    ]
+  },
+  { name: "PIRELLI CHIEF", type: "exhibitor", sprite: "pirelli",
+    tileX: 48, tileY: 72, wandering: false, lastLine: -1,
+    dialogues: [
+      "Soft, medium, hard. White, yellow, red. Pirelli wins races.",
+      "Each tyre is hand-checked. One bad compound ruins Saturday.",
+      "Over 1,800 tyres this weekend alone. Don't ask me to count.",
+      "The rainbow kerb colours? Our idea. Don't credit the FIA.",
+      "Grip is trust. Trust is grip. That's Pirelli philosophy.",
+      "Ask Max about soft tyres at Albert Park. He'll have opinions."
+    ]
+  },
+  { name: "AWS ENGINEER", type: "exhibitor", sprite: "aws",
+    tileX: 42, tileY: 76, wandering: false, lastLine: -1,
+    dialogues: [
+      "F1 Insights Powered by AWS. Battle Forecast graphic? That's us.",
+      "We crunch 1.1 million data points per second. Per CAR.",
+      "Cloud computing plus motorsport equals match made in silicon heaven.",
+      "Machine learning predicts overtakes before they happen. Unfair.",
+      "Free ML workshop at 3pm. Bring a laptop.",
+      "Everything lives on AWS now. Including Toto's patience."
+    ]
+  },
+  { name: "ARAMCO HOST", type: "exhibitor", sprite: "aramco",
+    tileX: 45, tileY: 76, wandering: false, lastLine: -1,
+    dialogues: [
+      "Aramco fuels innovation. Our blend powers Aston Martin.",
+      "Sustainable fuels — 100 percent drop-in by 2026. Mark the date.",
+      "Saudi Arabia plus Melbourne. Two deserts, one passion.",
+      "Engineers work on combustion chemistry most PhDs can't spell.",
+      "F1's 'net zero by 2030' pledge? We're making it real.",
+      "Sand sculpture of the Jeddah track inside. Wild stuff."
+    ]
+  },
+  { name: "HEINEKEN REP", type: "exhibitor", sprite: "heineken",
+    tileX: 48, tileY: 76, wandering: false, lastLine: -1,
+    dialogues: [
+      "When You Drive, Never Drink. That's our message.",
+      "Heineken 0.0 tastes real. Try one, drive home safe.",
+      "We sponsor the Australian GP. Melbourne parties right.",
+      "Sir Jackie Stewart is our responsibility ambassador. Legend.",
+      "Green bottle, green message. Silverstone. Monza. Melbourne.",
+      "Piastri holding a big green bottle on podium? Marketing gold."
+    ]
+  },
+
+  // FAN ZONE
+  { name: "SIA STEWARD", type: "exhibitor", sprite: "singapore",
+    tileX: 59, tileY: 65, wandering: false, lastLine: -1,
+    dialogues: [
+      "Singapore Airlines — flying F1 teams Asia-wide for a decade.",
+      "Melbourne to Singapore in 7 hours. Kaya toast in business class.",
+      "Title sponsor of the Singapore GP. Marina Bay at night — magic.",
+      "Our A380 fits an F1 car in the hold. Don't tell DHL.",
+      "Batik uniform, 50 years old, still iconic. Never changing.",
+      "KrisFlyer miles. Next trip: paddock pass at Suzuka?"
+    ]
+  },
+  { name: "SALESFORCE PRO", type: "exhibitor", sprite: "salesforce",
+    tileX: 63, tileY: 65, wandering: false, lastLine: -1,
+    dialogues: [
+      "Salesforce plus F1 equals fan data heaven. Personalised weekends.",
+      "Agentforce — our new AI agent. Ask it about pit strategy.",
+      "Williams Racing comeback? Partly our CRM magic.",
+      "Dreamforce in San Francisco, pit stop in Melbourne.",
+      "Einstein AI predicts fan behaviour. Almost as fast as Max.",
+      "Demo a customer journey in 90 seconds. Faster than a pit stop."
+    ]
+  },
+  { name: "LEGO BUILDER", type: "exhibitor", sprite: "lego",
+    tileX: 59, tileY: 70, wandering: false, lastLine: -1,
+    dialogues: [
+      "LEGO — F1's Official Building Blocks Partner. Real title.",
+      "We built a full-size F1 car from 400,000 bricks. It DROVE.",
+      "Kids' zone over there. Build your car, take it home.",
+      "Lando drove a LEGO McLaren at Miami. Brick by brick.",
+      "2025 F1 LEGO sets include all ten teams. Gift: solved.",
+      "Every stepped-on brick hurts less if you know the lore."
+    ]
+  },
+  { name: "LENOVO TECH", type: "exhibitor", sprite: "lenovo",
+    tileX: 63, tileY: 70, wandering: false, lastLine: -1,
+    dialogues: [
+      "Lenovo powers the F1 broadcast. Every replay. Our workstations.",
+      "ThinkPads survive more G-force than your gran's dashboard.",
+      "Sponsor Williams data ops. Laptops never crash. Probably.",
+      "New Legion gaming gear on demo. Race F1 2025 right here.",
+      "Edge computing at the track. Smarter strategy calls.",
+      "Twenty years innovating. Stop by, grab a sticker."
+    ]
+  },
+  { name: "MONSTER GIRL", type: "exhibitor", sprite: "monster",
+    tileX: 59, tileY: 75, wandering: false, lastLine: -1,
+    dialogues: [
+      "Monster Energy. The claw marks on every helmet. Ours.",
+      "Sponsored Lewis for a decade. Now a whole grid of risers.",
+      "Free samples. Green can. Won't sleep till Wednesday.",
+      "Not a drink. A LIFESTYLE. Ask anyone wearing black.",
+      "Valentino Rossi rides with us. Riders, racers, rebels.",
+      "Unleash the beast. Then unleash it on lap 58."
+    ]
+  },
+  { name: "MASTERCARD AGT", type: "exhibitor", sprite: "mastercard",
+    tileX: 63, tileY: 75, wandering: false, lastLine: -1,
+    dialogues: [
+      "Tap to pay anywhere in the paddock. Priceless.",
+      "Priceless Experiences auction — win a day with McLaren. Bid now.",
+      "Fifty years of card payments. First contactless was 2007.",
+      "We partner with McLaren. Orange and red work well.",
+      "Priceless Cities unlocks VIP hospitality. Ask your bank.",
+      "Coffee with one tap. Simple joys, global acceptance."
+    ]
+  },
+
+  // LEGENDS LANE
+  { name: "TAG HEUER REP", type: "exhibitor", sprite: "tagheuer",
+    tileX: 70, tileY: 104, wandering: false, lastLine: -1,
+    dialogues: [
+      "TAG Heuer — F1's official timekeeper 2025. Back after 20 years.",
+      "Chronographs time laps to the 1/10,000 second. Precision overkill.",
+      "Carrera, Monaco, Formula 1 — racing history in watch form.",
+      "Senna wore our Formula 1 model. You can too.",
+      "Mastery of time. Mastery of racing. Same philosophy.",
+      "New Carrera Chronosprint — limited F1 edition. Serial numbered."
+    ]
+  },
+  { name: "SHELL ENGINEER", type: "exhibitor", sprite: "shell",
+    tileX: 76, tileY: 104, wandering: false, lastLine: -1,
+    dialogues: [
+      "Shell V-Power fuels Ferrari. 75 years — longest in F1.",
+      "Every drop of fuel analysed mid-race. Know the engine first.",
+      "Sustainable aviation fuel next. F1 today, your drive tomorrow.",
+      "Yellow shell logo sketched in 1915. Still iconic.",
+      "Carbon-neutral fuels by 2026. Chemistry happening NOW.",
+      "Garage tour with a fuel rig on display. Real hardware."
+    ]
+  },
+  { name: "MOET SOMMELIER", type: "exhibitor", sprite: "moet",
+    tileX: 82, tileY: 104, wandering: false, lastLine: -1,
+    dialogues: [
+      "Moet and Chandon. Since 1966, podium spray started here.",
+      "Each magnum is 1.5 litres of celebration. One per podium finisher.",
+      "Dom Perignon is our sibling. Fancier. Rarer. Same DNA.",
+      "Daniel Ricciardo started the shoey trend. Aussie legend.",
+      "Imperial aged three years minimum. Slower than a pit stop.",
+      "Unopened podium bottles go to charity auctions. Bid high."
+    ]
+  },
+  { name: "VISIT VIC GUIDE", type: "exhibitor", sprite: "visitvic",
+    tileX: 88, tileY: 104, wandering: false, lastLine: -1,
+    dialogues: [
+      "G'day! After the race? Great Ocean Road. Trust me.",
+      "Mornington hot springs. Twelve Apostles. Phillip Island penguins.",
+      "Melbourne laneway coffee is world-class. Degraves Street, mate.",
+      "Yarra Valley wineries, 90 minutes drive. Chardonnay country.",
+      "MCG cricket, AFL at the G. Melbourne is a sports capital.",
+      "Free bush hat at the stand. Ridiculous. Essential outback wear."
+    ]
+  },
+
+  // INNOVATION HUB (southeast)
+  { name: "VISIT SAUDI", type: "exhibitor", sprite: "visitsaudi",
+    tileX: 104, tileY: 104, wandering: false, lastLine: -1,
+    dialogues: [
+      "Visit Saudi — the Kingdom welcomes you. Jeddah Corniche is a MUST.",
+      "NEOM. AlUla. The Red Sea. Saudi is the new travel frontier.",
+      "Jeddah street circuit is F1's fastest. Over 250 km/h average.",
+      "Vision 2030 transforms tourism. Come before the crowds.",
+      "Camel rides AND supercar rides. Same day. Only here.",
+      "Ajwa dates at the booth. Try one — you'll thank me."
+    ]
+  },
+  { name: "NETAPP ENGINEER", type: "exhibitor", sprite: "netapp",
+    tileX: 110, tileY: 104, wandering: false, lastLine: -1,
+    dialogues: [
+      "NetApp runs Aston Martin's data. Every telemetry byte on us.",
+      "Intelligent data infrastructure. Your car runs on our brains.",
+      "Petabytes per race weekend. A petabyte is a million gigabytes.",
+      "Cloud, on-prem, hybrid. We organise it all.",
+      "Aston engineer reading NetApp dashboards right now.",
+      "Strongest coffee in the paddock. No exceptions."
+    ]
+  },
+  { name: "CRYPTO.COM REP", type: "exhibitor", sprite: "crypto",
+    tileX: 116, tileY: 104, wandering: false, lastLine: -1,
+    dialogues: [
+      "Crypto.com — official F1 Global Partner. Fortune favours the brave.",
+      "We sponsor Miami GP, Sprint series, and this booth.",
+      "NFT of a Max overtake? Weird sentence. Real product.",
+      "Cards, exchanges, wallets. Degen's one-stop shop.",
+      "Matt Damon was right. We still believe in the ad.",
+      "Volatile market. Smooth app. Download it."
+    ]
+  },
+
+  // === CELEBRITIES (wandering, 20 total, around paddock and fan areas) ===
+  { name: "AYRTON SENNA", type: "celeb", sprite: "senna",
+    tileX: 72, tileY: 62, wandering: true, lastLine: -1,
+    dialogues: [
+      "If you no longer go for a gap, you are no longer a racing driver.",
+      "I won Brazil 1991 stuck in sixth gear. Nothing can stop you.",
+      "Three world titles. McLaren Honda. 1988, 1990, 1991. Forever.",
+      "Racing is a matter of spirit, not strength.",
+      "Monaco 1988 — pole by 1.4 seconds. Racing against myself.",
+      "Wet weather and I spoke the same language. Donington 93 was poetry."
+    ]
+  },
+  { name: "M. SCHUMACHER", type: "celeb", sprite: "schumi",
+    tileX: 78, tileY: 64, wandering: true, lastLine: -1,
+    dialogues: [
+      "Seven world championships. Five with Ferrari in a row.",
+      "Preparation is everything. The race is won before lights out.",
+      "91 Grand Prix wins. Stood for a decade.",
+      "Ferrari red gets in your blood. Then never leaves.",
+      "I wake up to win. Anything less is just driving.",
+      "Rain at Spa is my favourite place on Earth. Any engineer knows."
+    ]
+  },
+  { name: "MAX VERSTAPPEN", type: "celeb", sprite: "verstappen",
+    tileX: 85, tileY: 64, wandering: true, lastLine: -1,
+    dialogues: [
+      "Started karting at four. Dad didn't believe in easy.",
+      "Four titles in a row. Simulator and racing — same thing.",
+      "Radio banter? That's racing. Don't like it, drive faster.",
+      "Orange army behind me everywhere. Netherlands travels well.",
+      "Wet, dry — all about adapting. Simple.",
+      "Race till I stop enjoying it. That might be a while."
+    ]
+  },
+  { name: "LEWIS HAMILTON", type: "celeb", sprite: "hamilton",
+    tileX: 72, tileY: 68, wandering: true, lastLine: -1,
+    dialogues: [
+      "Seven championships. 105 wins. Still the most.",
+      "Representation matters. I race for every kid who looks like me.",
+      "Silver arrow days. Now Ferrari red. Same fire.",
+      "Mission 44 foundation — diversity in motorsport starts young.",
+      "Design my own helmets every year. Art matters at 320 km/h.",
+      "Turkey 2020 in the rain — on slicks. Iconic. I'll say it myself."
+    ]
+  },
+  { name: "NIKI LAUDA", type: "celeb", sprite: "lauda",
+    tileX: 78, tileY: 70, wandering: true, lastLine: -1,
+    dialogues: [
+      "Returned to the cockpit 42 days after Nurburgring fire.",
+      "Three championships — 75, 77, 84. Two teams, one stubborn Austrian.",
+      "The red cap is the trademark. Never wore a proper one.",
+      "Toto and I built this Mercedes empire.",
+      "Safety is not a word. It is a demand.",
+      "Retired, unretired. Consistency was never my thing."
+    ]
+  },
+  { name: "ALAIN PROST", type: "celeb", sprite: "prost",
+    tileX: 85, tileY: 70, wandering: true, lastLine: -1,
+    dialogues: [
+      "They called me The Professor. I prefer 'thoughtful'.",
+      "Four world titles. Senna and I split the late eighties.",
+      "Win at the slowest possible pace. Entire strategy.",
+      "McLaren, Ferrari, Williams. All the greats.",
+      "Monaco 88 — thought I won it. Then Senna happened.",
+      "Racing is chess at 300 km/h. Long game."
+    ]
+  },
+  { name: "M. HAKKINEN", type: "celeb", sprite: "hakkinen",
+    tileX: 72, tileY: 74, wandering: true, lastLine: -1,
+    dialogues: [
+      "Two championships back to back. 1998, 1999. Flying Finn.",
+      "Schumacher said I was his toughest rival. Enough praise.",
+      "Spa 2000 overtake past Zonta. Still talked about.",
+      "McLaren silver. Mika Hakkinen. Good enough.",
+      "Adelaide 95 crash nearly killed me. Came back, won two titles.",
+      "Finns don't talk. We let the stopwatch do it."
+    ]
+  },
+  { name: "JENSON BUTTON", type: "celeb", sprite: "button",
+    tileX: 78, tileY: 74, wandering: true, lastLine: -1,
+    dialogues: [
+      "Brawn GP 2009. Nobody saw that coming.",
+      "Smooth is fast. Everyone says it. I lived it.",
+      "15 wins. One championship. Legend.",
+      "Canada 2011 — greatest race I drove. Six stops, won from last.",
+      "Rocket 44 coffee now. Retirement suits me.",
+      "Teammate to Hamilton three years. Best schooling possible."
+    ]
+  },
+  { name: "F. ALONSO", type: "celeb", sprite: "alonso",
+    tileX: 85, tileY: 74, wandering: true, lastLine: -1,
+    dialogues: [
+      "Two Renault titles. Still hungry. Ask Aston Martin.",
+      "I'm 43 and still on the grid. Experience beats youth.",
+      "Beat Schumacher in 05 and 06. Nobody else did.",
+      "Indy 500, Le Mans, Dakar. Triple Crown on my mind.",
+      "Raced Hamilton, Vettel, Verstappen. All at peak.",
+      "Asturias forever. Oviedo boy doing alright."
+    ]
+  },
+  { name: "V. ROSSI", type: "celeb", sprite: "rossi",
+    tileX: 60, tileY: 70, wandering: true, lastLine: -1,
+    dialogues: [
+      "Nine world titles on two wheels. F1's just a visit.",
+      "Number 46. Always was. Always will be.",
+      "Tested a Ferrari F1 car in 06. Stayed on bikes.",
+      "MotoGP is wilder. No seatbelts. Don't argue.",
+      "The Doctor. Prescribed: flat-out speed.",
+      "VR46 Academy. Yellow tradition. New riders."
+    ]
+  },
+  { name: "JACK BRABHAM", type: "celeb", sprite: "brabham",
+    tileX: 64, tileY: 70, wandering: true, lastLine: -1,
+    dialogues: [
+      "Three titles. First Aussie. 1959, 1960, 1966.",
+      "Only driver to win in a car bearing my own name.",
+      "Dirt ovals in NSW first. Never forgot roots.",
+      "1966 title at 40. Old? Never heard of her.",
+      "Pushed my car across the line at US GP 59 to win title.",
+      "Brabham name lives on. Family business."
+    ]
+  },
+  { name: "D. RICCIARDO", type: "celeb", sprite: "ricciardo",
+    tileX: 60, tileY: 74, wandering: true, lastLine: -1,
+    dialogues: [
+      "Shoey never gets old. Champagne from a boot — delightful.",
+      "Monaco 2018. Car problem. Still won. Iconic.",
+      "Eight wins, all belters. I don't do boring wins.",
+      "Honey Badger — ruthless, hungry, ready to fight bigger animals.",
+      "Perth kid living the dream. Melbourne, you're my people.",
+      "Retired from F1. Never from sending it."
+    ]
+  },
+  { name: "OSCAR PIASTRI", type: "celeb", sprite: "piastri",
+    tileX: 64, tileY: 74, wandering: true, lastLine: -1,
+    dialogues: [
+      "Melbourne local boy. Grew up dreaming this grid.",
+      "McLaren papaya. Sounds like fruit. Drives like rockets.",
+      "F2, F3, Formula Renault — won all in a row. Then F1.",
+      "Home race. Mum and Dad in the garage. No pressure.",
+      "Lando and I swap wins. Good system.",
+      "2025 title fight is ON. Papaya against everyone."
+    ]
+  },
+  { name: "C. LECLERC", type: "celeb", sprite: "leclerc",
+    tileX: 72, tileY: 42, wandering: true, lastLine: -1,
+    dialogues: [
+      "Monaco home. Won there 2024. Three-time curse broken.",
+      "Ferrari red. Grew up watching Schumacher. Now I wear the suit.",
+      "Poles mean nothing Sundays. Race day matters.",
+      "Karting with Jules Bianchi shaped me. Miss him.",
+      "Piano to relax. Classical. Cools the racing brain.",
+      "Qualifying Charles. Race-day Charles is catching up."
+    ]
+  },
+  { name: "K. RAIKKONEN", type: "celeb", sprite: "raikkonen",
+    tileX: 78, tileY: 42, wandering: true, lastLine: -1,
+    dialogues: [
+      "Leave me alone. I know what I'm doing.",
+      "2007 champion. Ferrari. Enough said.",
+      "Don't do interviews. This is an exception.",
+      "Bwoah.",
+      "Ice Man. Not Iceman. There's a space somehow.",
+      "Raced rally, NASCAR, F1. All at the same time."
+    ]
+  },
+  { name: "NIGEL MANSELL", type: "celeb", sprite: "mansell",
+    tileX: 72, tileY: 46, wandering: true, lastLine: -1,
+    dialogues: [
+      "1992 champion. Won CART title the next year. Unheard of.",
+      "Red 5. Williams. The moustache. Iconic.",
+      "Raced with kidney stones at Dallas 84. Passed out pushing.",
+      "31 wins. British lion heart. Never gave up.",
+      "Broken back came back to race again. Determination.",
+      "Call me Our Nige. Term of endearment. Hopefully."
+    ]
+  },
+  { name: "J. STEWART", type: "celeb", sprite: "stewart",
+    tileX: 78, tileY: 46, wandering: true, lastLine: -1,
+    dialogues: [
+      "Three championships. Lifetime advocating F1 safety.",
+      "Sir Jackie thanks to Her Majesty. Not bad for a Dumbarton boy.",
+      "Co-founded Stewart GP 97. Became Jaguar. Became Red Bull.",
+      "Couldn't read until 42 — dyslexia. Didn't stop me.",
+      "Tartan helmet. Black cap. Branding in the 60s was rare.",
+      "Safety saves lives. Push for change always."
+    ]
+  },
+  { name: "FITTIPALDI", type: "celeb", sprite: "fittipaldi",
+    tileX: 85, tileY: 42, wandering: true, lastLine: -1,
+    dialogues: [
+      "Two-time F1 champion. 72 and 74. First Brazilian.",
+      "Won Indy 500 twice. Crashed celebrating in 89. Classic Emmo.",
+      "Copersucar my team. Brazilian yellow and green.",
+      "Senna looked up to me. Prouder than any trophy.",
+      "Retired at 43 from F1. Went to IndyCar. Racing doesn't stop.",
+      "Emerson. Still the original Brazilian legend."
+    ]
+  },
+  { name: "STIRLING MOSS", type: "celeb", sprite: "moss",
+    tileX: 72, tileY: 76, wandering: true, lastLine: -1,
+    dialogues: [
+      "Greatest driver to never win F1 title. That's my title.",
+      "1955 Mille Miglia. 10 hours, 7 minutes. Averaged 98 mph.",
+      "16 F1 wins. Four runner-ups. Rotten luck, brilliant racing.",
+      "Sir Stirling. Knighted 2000. Should have been earlier.",
+      "Retired 62 after Goodwood crash. Coma for a month.",
+      "No seatbelts back then. Helmets optional. Crazy times."
+    ]
+  },
+  { name: "MARK WEBBER", type: "celeb", sprite: "webber",
+    tileX: 78, tileY: 76, wandering: true, lastLine: -1,
+    dialogues: [
+      "Aussie grit. Red Bull's first winner. Monaco 2010 — special.",
+      "Nine wins. Never title. Vettel got the car.",
+      "Le Mans 2015 with Porsche. Endurance, different beast.",
+      "Multi-21 still a sore topic. Mostly over it.",
+      "Queanbeyan kid. Rough town, tough driver.",
+      "Commentate for Channel 10 now. You hear me, race is on."
+    ]
+  },
+  { name: "LANDO NORRIS", type: "celeb", sprite: "norris",
+    tileX: 64, tileY: 40, wandering: true, lastLine: -1,
+    dialogues: [
+      "Quadrant started in my bedroom. Now a global gaming brand.",
+      "First F1 win at Miami 2024. Cried on the radio. Worth it.",
+      "McLaren papaya team. Oscar's my brother out there.",
+      "Stream Twitch when I'm not racing. Viewers love the banter.",
+      "Monaco 2025 — pole and win. Best weekend of my life.",
+      "Number 4. Always. The quadrant logo? Makes sense now."
+    ]
+  },
+  { name: "G. RUSSELL", type: "celeb", sprite: "russell",
+    tileX: 68, tileY: 42, wandering: true, lastLine: -1,
+    dialogues: [
+      "Mr Saturday. Eight poles before my first win. Worth the wait.",
+      "Mercedes W15 finally on form. Patience rewarded.",
+      "Won Austria 2024. First win. Tears at the podium.",
+      "Grew up in Kings Lynn. Flat, windy. Nothing like Monaco.",
+      "GPDA director. I speak for the drivers. Someone has to.",
+      "Teammate to Hamilton. Learned everything. Now I beat him too."
+    ]
+  },
+  { name: "S. VETTEL", type: "celeb", sprite: "vettel",
+    tileX: 90, tileY: 68, wandering: true, lastLine: -1,
+    dialogues: [
+      "Four world titles with Red Bull. Back to back to back to back.",
+      "Schumi was my hero. Driving for Ferrari was a dream.",
+      "Climate activism matters. Save the bees. I mean it.",
+      "Helmet designs changed every race. Art on the grid.",
+      "Retired 2022. Now I plant trees and race classic cars.",
+      "Only four German champions ever. I'm one of them."
+    ]
+  },
+  { name: "DAMON HILL", type: "celeb", sprite: "hill",
+    tileX: 95, tileY: 68, wandering: true, lastLine: -1,
+    dialogues: [
+      "1996 world champion. First son of a champion to win one.",
+      "Dad Graham won it too. Genetics, apparently.",
+      "22 wins. Williams and Jordan years.",
+      "Now I commentate for Sky. Talking about racing all day? Paid.",
+      "Suzuka 96 clinched it. Cried in the car. Anyone would.",
+      "British racing green blood. Forever."
+    ]
+  },
+  { name: "JAMES HUNT", type: "celeb", sprite: "hunt",
+    tileX: 100, tileY: 70, wandering: true, lastLine: -1,
+    dialogues: [
+      "1976 world champion. Beat Niki Lauda by one point. One.",
+      "They called me The Shunt. Earned every one.",
+      "Lived fast. Drove faster. 70s racing was the best.",
+      "McLaren. Marlboro. Parties till dawn, qualifying at nine.",
+      "Commentator after retiring. Told truths nobody wanted.",
+      "The film 'Rush' got most of it right. Most of it."
+    ]
+  },
+];
+
+// ============================================================
+// --- PLAYER STATE & INPUT ---
+// ============================================================
+const player = {
+  tileX: 83, tileY: 107,  // Spawn at Gate 1
+  pixelX: 83 * TILE,
+  pixelY: 107 * TILE,
+  targetTileX: 83,
+  targetTileY: 107,
+  startPixelX: 83 * TILE,
+  startPixelY: 107 * TILE,
+  dir: 'up',
+  frame: 0,
+  moving: false,
+  moveStart: 0,
+  stepCount: 0,
+};
+
+const keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false, Space: false };
+let spacePressed = false;
+
+window.addEventListener('keydown', (e) => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+    e.preventDefault();
+    if (e.code === 'Space' && !keys.Space) spacePressed = true;
+    keys[e.code] = true;
+  }
+  dismissStart();
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code in keys) keys[e.code] = false;
+});
+document.getElementById('startScreen').addEventListener('click', dismissStart);
+document.getElementById('startScreen').addEventListener('touchstart', dismissStart);
+
+function dismissStart() {
+  const s = document.getElementById('startScreen');
+  if (s.style.display !== 'none') {
+    s.style.display = 'none';
+    initAudio();
+  }
+}
+
+// ===== Touch D-pad =====
+const dpadMap = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+document.querySelectorAll('.dbtn').forEach(btn => {
+  const dir = btn.dataset.dir;
+  const start = (e) => {
+    e.preventDefault();
+    keys[dpadMap[dir]] = true;
+    btn.classList.add('pressed');
+    dismissStart();
+  };
+  const end = (e) => {
+    e.preventDefault();
+    keys[dpadMap[dir]] = false;
+    btn.classList.remove('pressed');
+  };
+  btn.addEventListener('touchstart', start, { passive: false });
+  btn.addEventListener('touchend', end, { passive: false });
+  btn.addEventListener('touchcancel', end, { passive: false });
+  btn.addEventListener('mousedown', start);
+  btn.addEventListener('mouseup', end);
+  btn.addEventListener('mouseleave', end);
+});
+
+const aBtn = document.querySelector('.abtn');
+const aStart = (e) => {
+  e.preventDefault();
+  if (!keys.Space) spacePressed = true;
+  keys.Space = true;
+  aBtn.classList.add('pressed');
+  dismissStart();
+};
+const aEnd = (e) => {
+  e.preventDefault();
+  keys.Space = false;
+  aBtn.classList.remove('pressed');
+};
+aBtn.addEventListener('touchstart', aStart, { passive: false });
+aBtn.addEventListener('touchend', aEnd, { passive: false });
+aBtn.addEventListener('touchcancel', aEnd, { passive: false });
+aBtn.addEventListener('mousedown', aStart);
+aBtn.addEventListener('mouseup', aEnd);
+aBtn.addEventListener('mouseleave', aEnd);
+
+// ============================================================
+// --- COLLISION & INTERACTION ---
+// ============================================================
+function isWalkable(tx, ty) {
+  if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return false;
+  if (!WALKABLE.has(map[ty][tx])) return false;
+  for (const npc of NPCS) {
+    if (npc.tileX === tx && npc.tileY === ty) return false;
+  }
+  return true;
+}
+
+function getNPCAt(tx, ty) {
+  return NPCS.find(n => n.tileX === tx && n.tileY === ty);
+}
+
+function tryInteract() {
+  // check all 4 cardinal neighbours
+  const neighbours = [
+    [player.tileX, player.tileY - 1],
+    [player.tileX, player.tileY + 1],
+    [player.tileX - 1, player.tileY],
+    [player.tileX + 1, player.tileY],
+  ];
+  // Prefer the one in facing direction
+  let facing;
+  if (player.dir === 'up') facing = [player.tileX, player.tileY - 1];
+  else if (player.dir === 'down') facing = [player.tileX, player.tileY + 1];
+  else if (player.dir === 'left') facing = [player.tileX - 1, player.tileY];
+  else facing = [player.tileX + 1, player.tileY];
+  const facingNPC = getNPCAt(facing[0], facing[1]);
+  if (facingNPC) { openDialogue(facingNPC); return; }
+  for (const [nx, ny] of neighbours) {
+    const n = getNPCAt(nx, ny);
+    if (n) { openDialogue(n); return; }
+  }
+}
+
+// ============================================================
+// --- CAMERA ---
+// ============================================================
+const cam = { x: 0, y: 0 };
+function updateCamera() {
+  cam.x = player.pixelX - VIEW_W / 2 + TILE / 2;
+  cam.y = player.pixelY - VIEW_H / 2 + TILE / 2;
+  cam.x = Math.max(0, Math.min(MAP_W * TILE - VIEW_W, cam.x));
+  cam.y = Math.max(0, Math.min(MAP_H * TILE - VIEW_H, cam.y));
+}
+
+// ============================================================
+// --- DIALOGUE SYSTEM ---
+// ============================================================
+const dialogue = {
+  active: false, npc: null, text: '', displayed: '',
+  charIndex: 0, lastCharTime: 0, complete: false
+};
+
+function openDialogue(npc) {
+  let idx;
+  if (npc.dialogues.length === 1) idx = 0;
+  else {
+    do { idx = Math.floor(Math.random() * npc.dialogues.length); }
+    while (idx === npc.lastLine);
+  }
+  npc.lastLine = idx;
+  dialogue.active = true;
+  dialogue.npc = npc;
+  dialogue.text = npc.dialogues[idx];
+  dialogue.displayed = '';
+  dialogue.charIndex = 0;
+  dialogue.lastCharTime = gameTime;
+  dialogue.complete = false;
+  playBeep(600, 0.05);
+}
+
+function updateDialogue() {
+  if (!dialogue.active) return;
+
+  // Typewriter effect
+  if (!dialogue.complete) {
+    if (gameTime - dialogue.lastCharTime > 28) {
+      dialogue.charIndex++;
+      dialogue.displayed = dialogue.text.slice(0, dialogue.charIndex);
+      dialogue.lastCharTime = gameTime;
+      if (dialogue.charIndex >= dialogue.text.length) dialogue.complete = true;
+      if (dialogue.charIndex % 2 === 0) playBeep(1200, 0.01, 'square', 0.03);
+    }
+  }
+
+  // Any arrow key OR space closes dialogue immediately (one interaction = one fact)
+  const dismiss = spacePressed ||
+    keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight;
+  if (dismiss) {
+    dialogue.active = false;
+    dialogue.npc = null;
+    playBeep(400, 0.04);
+  }
+}
+
+function drawDialogue() {
+  if (!dialogue.active) return;
+
+  // Box covers bottom 40% of screen — tall enough for readable text
+  const boxH = 58;
+  const boxX = 2;
+  const boxY = VIEW_H - boxH - 2;
+  const boxW = VIEW_W - 4;
+
+  // Solid black backing (no transparency issues)
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(boxX, boxY, boxW, boxH);
+
+  // Bright outer border (green — clear 1px)
+  ctx.fillStyle = '#6baf3c';
+  ctx.fillRect(boxX, boxY, boxW, 1);         // top
+  ctx.fillRect(boxX, boxY+boxH-1, boxW, 1);  // bottom
+  ctx.fillRect(boxX, boxY, 1, boxH);          // left
+  ctx.fillRect(boxX+boxW-1, boxY, 1, boxH);  // right
+
+  // Inner dark border inset
+  ctx.fillStyle = '#2d5016';
+  ctx.fillRect(boxX+2, boxY+2, boxW-4, 1);
+  ctx.fillRect(boxX+2, boxY+boxH-3, boxW-4, 1);
+
+  // ---- NAME PLATE (solid, high contrast) ----
+  const name = dialogue.npc.name;
+  const isceleb = dialogue.npc.type === 'celeb';
+  const nameBg  = isceleb ? '#7a3d00' : '#1a0000';
+  const nameBdr = isceleb ? '#f5d06e' : '#ff3300';
+  const nameFg  = isceleb ? '#ffee88' : '#ff8844';
+
+  // Set font first to measure
+  ctx.font = 'bold 6px "Press Start 2P"';
+  const nameW = Math.min(ctx.measureText(name).width + 10, boxW - 6);
+
+  // Plate background
+  ctx.fillStyle = nameBg;
+  ctx.fillRect(boxX + 4, boxY - 10, nameW, 12);
+  // Plate border (2px solid)
+  ctx.fillStyle = nameBdr;
+  ctx.fillRect(boxX + 4, boxY - 10, nameW, 1);        // top
+  ctx.fillRect(boxX + 4, boxY + 1, nameW, 1);          // bottom
+  ctx.fillRect(boxX + 4, boxY - 10, 1, 12);            // left
+  ctx.fillRect(boxX + 4 + nameW - 1, boxY - 10, 1, 12); // right
+
+  // Name text — bright, no shadow tricks
+  ctx.fillStyle = nameFg;
+  ctx.textBaseline = 'top';
+  ctx.fillText(name, boxX + 8, boxY - 8);
+
+  // ---- DIALOGUE TEXT ----
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '6px "Press Start 2P"';
+  const maxLineW = boxW - 12;
+  const words = dialogue.displayed.split(' ');
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const test = cur ? cur + ' ' + w : w;
+    if (ctx.measureText(test).width > maxLineW) {
+      if (cur) lines.push(cur);
+      cur = w;
+    } else {
+      cur = test;
+    }
+  }
+  if (cur) lines.push(cur);
+
+  const lineH = 9;
+  const textStartY = boxY + 6;
+  lines.slice(0, 5).forEach((l, i) => {
+    ctx.fillText(l, boxX + 6, textStartY + i * lineH);
+  });
+
+  // Blinking ▼ prompt when complete
+  if (dialogue.complete && Math.floor(gameTime / 350) % 2 === 0) {
+    ctx.fillStyle = '#6baf3c';
+    ctx.font = '6px "Press Start 2P"';
+    ctx.fillText('\u25BC', boxX + boxW - 10, boxY + boxH - 9);
+  }
+}
+
+// ============================================================
+// --- WANDERING AI ---
+// ============================================================
+function updateNPCs(dt) {
+  for (const npc of NPCS) {
+    if (!npc.wandering) continue;
+    if (dialogue.active && dialogue.npc === npc) continue;
+    if (!npc.moveState) npc.moveState = 'idle';
+    if (npc.moveState === 'idle') {
+      npc.wanderPause -= dt;
+      if (npc.wanderPause <= 0) {
+        const dirs = [[0,-1,'up'],[0,1,'down'],[-1,0,'left'],[1,0,'right']];
+        const [dx, dy, dn] = dirs[Math.floor(Math.random() * 4)];
+        const nx = npc.tileX + dx, ny = npc.tileY + dy;
+        if (isWalkable(nx, ny)) {
+          npc.targetTileX = nx; npc.targetTileY = ny;
+          npc.startPixelX = npc.tileX * TILE;
+          npc.startPixelY = npc.tileY * TILE;
+          npc.moveT = 0;
+          npc.dir = dn;
+          npc.moveState = 'moving';
+          npc.frame = 0;
+          npc.frameTimer = 0;
+        } else {
+          npc.wanderPause = 500 + Math.random() * 1500;
+          npc.dir = dn;
+        }
+      }
+    } else if (npc.moveState === 'moving') {
+      npc.moveT += dt;
+      const t = Math.min(1, npc.moveT / MOVE_MS);
+      npc.pixelX = npc.startPixelX + (npc.targetTileX * TILE - npc.startPixelX) * t;
+      npc.pixelY = npc.startPixelY + (npc.targetTileY * TILE - npc.startPixelY) * t;
+      npc.frameTimer += dt;
+      if (npc.frameTimer > 100) { npc.frame = (npc.frame + 1) % 3; npc.frameTimer = 0; }
+      if (t >= 1) {
+        npc.tileX = npc.targetTileX; npc.tileY = npc.targetTileY;
+        npc.pixelX = npc.tileX * TILE; npc.pixelY = npc.tileY * TILE;
+        npc.moveState = 'idle';
+        npc.wanderPause = 1200 + Math.random() * 3500;
+        npc.frame = 0;
+      }
+    }
+  }
+}
+
+NPCS.forEach(npc => {
+  npc.pixelX = npc.tileX * TILE;
+  npc.pixelY = npc.tileY * TILE;
+  npc.dir = 'down';
+  npc.frame = 0;
+  npc.frameTimer = 0;
+  npc.moveState = 'idle';
+  npc.wanderPause = Math.random() * 3000;
+});
+
+// ============================================================
+// --- AUDIO ---
+// ============================================================
+let audioCtx = null, audioEnabled = false, musicInterval = null;
+
+function initAudio() {
+  if (audioCtx) return;
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    audioEnabled = true;
+    startMusic();
+  } catch (e) { audioEnabled = false; }
+}
+
+function playBeep(freq, dur, type = 'square', vol = 0.08) {
+  if (!audioEnabled) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch(e) {}
+}
+
+const MELODY = [
+  261, 0, 329, 0, 392, 329, 261, 0,
+  293, 0, 349, 0, 440, 349, 293, 0,
+  261, 329, 392, 523, 392, 329, 261, 0,
+  246, 0, 293, 0, 349, 293, 246, 0,
+];
+let melodyIdx = 0;
+function startMusic() {
+  musicInterval = setInterval(() => {
+    if (!audioEnabled) return;
+    const note = MELODY[melodyIdx % MELODY.length];
+    try {
+      if (note > 0) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = note;
+        g.gain.setValueAtTime(0.035, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.25);
+
+        if (melodyIdx % 4 === 0) {
+          const bass = audioCtx.createOscillator();
+          const bg = audioCtx.createGain();
+          bass.type = 'square';
+          bass.frequency.value = note / 4;
+          bg.gain.setValueAtTime(0.025, audioCtx.currentTime);
+          bg.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+          bass.connect(bg); bg.connect(audioCtx.destination);
+          bass.start(); bass.stop(audioCtx.currentTime + 0.4);
+        }
+      }
+    } catch(e) {}
+    melodyIdx++;
+  }, 220);
+}
+
+// ============================================================
+// --- GAME LOOP ---
+// ============================================================
+let lastTime = 0;
+
+function updatePlayer(dt) {
+  // Allow movement freely — dialogue is closed by updateDialogue before this runs in next frame
+  if (dialogue.active) return;
+
+  if (!player.moving) {
+    let dx = 0, dy = 0, newDir = player.dir;
+    if (keys.ArrowUp) { dy = -1; newDir = 'up'; }
+    else if (keys.ArrowDown) { dy = 1; newDir = 'down'; }
+    else if (keys.ArrowLeft) { dx = -1; newDir = 'left'; }
+    else if (keys.ArrowRight) { dx = 1; newDir = 'right'; }
+
+    if (dx !== 0 || dy !== 0) {
+      player.dir = newDir;
+      const nx = player.tileX + dx, ny = player.tileY + dy;
+      if (isWalkable(nx, ny)) {
+        player.targetTileX = nx;
+        player.targetTileY = ny;
+        player.moveStart = gameTime;
+        player.moving = true;
+        player.startPixelX = player.tileX * TILE;
+        player.startPixelY = player.tileY * TILE;
+        player.stepCount++;
+        if (player.stepCount % 2 === 0) playBeep(180, 0.02, 'triangle', 0.04);
+      }
+    } else {
+      player.frame = 0;
+    }
+  }
+
+  if (player.moving) {
+    const t = Math.min(1, (gameTime - player.moveStart) / MOVE_MS);
+    player.pixelX = player.startPixelX + (player.targetTileX * TILE - player.startPixelX) * t;
+    player.pixelY = player.startPixelY + (player.targetTileY * TILE - player.startPixelY) * t;
+    player.frame = Math.floor(t * 3) % 3;
+    if (t >= 1) {
+      player.tileX = player.targetTileX;
+      player.tileY = player.targetTileY;
+      player.pixelX = player.tileX * TILE;
+      player.pixelY = player.tileY * TILE;
+      player.moving = false;
+    }
+  }
+}
+
+function drawMap() {
+  const startX = Math.floor(cam.x / TILE);
+  const endX = Math.ceil((cam.x + VIEW_W) / TILE);
+  const startY = Math.floor(cam.y / TILE);
+  const endY = Math.ceil((cam.y + VIEW_H) / TILE);
+  for (let y = startY; y <= endY; y++) {
+    for (let x = startX; x <= endX; x++) {
+      if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) {
+        ctx.fillStyle = '#0a0a0a';
+        ctx.fillRect(x * TILE - cam.x, y * TILE - cam.y, TILE, TILE);
+      } else {
+        drawTile(map[y][x], Math.floor(x * TILE - cam.x), Math.floor(y * TILE - cam.y));
+      }
+    }
+  }
+}
+
+function drawInteractPrompt() {
+  if (dialogue.active) return;
+  const neighbours = [
+    [player.tileX, player.tileY - 1],
+    [player.tileX, player.tileY + 1],
+    [player.tileX - 1, player.tileY],
+    [player.tileX + 1, player.tileY],
+  ];
+  let near = false;
+  for (const [nx, ny] of neighbours) {
+    if (getNPCAt(nx, ny)) { near = true; break; }
+  }
+  if (near) {
+    const px = Math.floor(player.pixelX - cam.x) + 4;
+    const py = Math.floor(player.pixelY - cam.y) - 10;
+    const bounce = Math.floor(gameTime / 200) % 2 === 0 ? 0 : 1;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(px - 1, py - 1 + bounce, 10, 8);
+    ctx.fillStyle = '#f5d06e';
+    ctx.fillRect(px, py + bounce, 8, 6);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = '5px "Press Start 2P"';
+    ctx.textBaseline = 'top';
+    ctx.fillText('!', px + 3, py + bounce);
+  }
+}
+
+function drawMinimap() {
+  const mw = 48, mh = 36;
+  const mx = VIEW_W - mw - 2;
+  const my = 2;
+  const sx = mw / MAP_W;
+  const sy = mh / MAP_H;
+
+  ctx.fillStyle = 'rgba(0,0,0,0.85)';
+  ctx.fillRect(mx - 1, my - 1, mw + 2, mh + 2);
+  ctx.strokeStyle = '#f5d06e';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(mx - 0.5, my - 0.5, mw + 1, mh + 1);
+
+  // Render simplified map (every other pixel for speed)
+  for (let y = 0; y < MAP_H; y += 2) {
+    for (let x = 0; x < MAP_W; x += 2) {
+      const t = map[y][x];
+      let c;
+      if (t === T.WATER || t === T.WATER_EDGE) c = '#1a4a6b';
+      else if (t === T.TARMAC || t === T.TARMAC_LINE) c = '#444';
+      else if (t === T.KERB_RED || t === T.KERB_WHITE) c = '#ff3300';
+      else if (t === T.BUILDING || t === T.GRANDSTAND || t === T.STAGE) c = '#666';
+      else if (t === T.PATH || t === T.PATH_DARK) c = '#c4842a';
+      else if (t >= T.TENT_RED && t <= T.TENT_PURPLE) c = '#f5d06e';
+      else if (t === T.TREE || t === T.BUSH) c = '#2d5016';
+      else if (t === T.SAND) c = '#e8a84c';
+      else if (t === T.ROAD || t === T.ROAD_LINE) c = '#222';
+      else c = '#4a7c2f';
+      ctx.fillStyle = c;
+      ctx.fillRect(Math.floor(mx + x * sx), Math.floor(my + y * sy), Math.ceil(sx*2)+1, Math.ceil(sy*2)+1);
+    }
+  }
+
+  // Player dot — blinking red/white
+  const dotC = Math.floor(gameTime / 250) % 2 === 0 ? '#fff' : '#ff3300';
+  ctx.fillStyle = dotC;
+  ctx.fillRect(Math.floor(mx + player.tileX * sx - 1), Math.floor(my + player.tileY * sy - 1), 3, 3);
+}
+
+function draw() {
+  ctx.fillStyle = '#0a0a0a';
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+  drawMap();
+
+  // Gather renderables for y-sorting
+  const renderables = [];
+  for (const npc of NPCS) {
+    // Cull offscreen
+    if (npc.pixelX < cam.x - 32 || npc.pixelX > cam.x + VIEW_W + 16) continue;
+    if (npc.pixelY < cam.y - 32 || npc.pixelY > cam.y + VIEW_H + 16) continue;
+    renderables.push({
+      y: npc.pixelY,
+      draw: () => drawNPC(npc, Math.floor(npc.pixelX - cam.x), Math.floor(npc.pixelY - cam.y), npc.frame)
+    });
+  }
+  renderables.push({
+    y: player.pixelY,
+    draw: () => drawPlayerSprite(Math.floor(player.pixelX - cam.x), Math.floor(player.pixelY - cam.y), player.dir, player.frame)
+  });
+  renderables.sort((a, b) => a.y - b.y);
+  for (const r of renderables) r.draw();
+
+  drawInteractPrompt();
+  drawMinimap();
+  drawDialogue();
+}
+
+function loop(t) {
+  const dt = Math.min(50, t - lastTime);
+  lastTime = t;
+  gameTime = t;
+
+  // Dialogue must update first: if arrow key closes it, player can move same frame
+  updateDialogue();
+  updatePlayer(dt);
+  updateNPCs(dt);
+  updateCamera();
+
+  if (spacePressed && !dialogue.active) {
+    tryInteract();
+  }
+  spacePressed = false;
+
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// ============================================================
+// --- INIT ---
+// ============================================================
+requestAnimationFrame((t) => { lastTime = t; loop(t); });
+</script>
+</body>
+</html>
